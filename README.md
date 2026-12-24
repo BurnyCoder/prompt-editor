@@ -32,6 +32,7 @@ The page opens at http://127.0.0.1:8765. Stop the app with Ctrl+C in the termina
 | Rename, move or delete a variant | ✎ on the variant |
 | Write a new prompt | **+ New prompt**, then type or paste. It starts as one Universal block |
 | Undo or redo | Ctrl+Z, Ctrl+Y |
+| Switch to a light page | **Light mode** under the list of prompts |
 | Label without a mouse | Shift+arrows to select, Alt+L to reach the labels, Esc to go back |
 
 Changes are saved as you type.
