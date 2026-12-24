@@ -1,1 +1,154 @@
-<!doctype html><title>Prompt editor</title>
+<!doctype html>
+<!--
+  The page layout. app.js fills it: Vue reads the v- and @ attributes below as a template.
+  Attribute reference: https://vuejs.org/api/built-in-directives.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prompt editor</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23345'/><path d='M4 8.5l2.5 2.5L12 5' stroke='%239e9' stroke-width='2' fill='none'/></svg>" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <!-- Left: all prompts -->
+      <nav class="prompt-list" aria-label="Prompts">
+        <h1>Prompts</h1>
+        <ul>
+          <li v-for="item in state.list" :key="item.id">
+            <button type="button" :aria-current="item.id === state.id" @click="item.id !== state.id && open(item.id)">
+              {{ item.name }}<span v-if="item.error" class="note"> (can't be read)</span>
+            </button>
+          </li>
+        </ul>
+        <button type="button" class="add" @click="newPrompt">+ New prompt</button>
+      </nav>
+
+      <!-- Middle: variants and blocks of the open prompt -->
+      <main>
+        <div v-if="state.error" class="banner">
+          <strong>This prompt can't be opened.</strong>
+          <pre>{{ state.error }}</pre>
+        </div>
+        <p v-else-if="!state.id" class="empty">No prompts yet. Use “New prompt” to write the first one.</p>
+
+        <template v-if="state.prompt">
+          <header class="prompt-header">
+            <input class="prompt-name" aria-label="Prompt name" :value="state.prompt.name" @input="renamePrompt($event.target.value)" />
+            <span class="status" role="status">{{ state.status }}</span>
+            <button type="button" :disabled="state.undoCount === 0" title="Undo (Ctrl+Z)" @click="undo">Undo</button>
+            <button type="button" :disabled="state.redoCount === 0" title="Redo (Ctrl+Y)" @click="redo">Redo</button>
+            <button type="button" @click="duplicatePrompt">Duplicate</button>
+            <button type="button" @click="deletePrompt">Delete</button>
+          </header>
+
+          <div v-if="state.conflict" class="banner" role="alert">
+            <strong>This prompt's file changed outside the app, so your last edits aren't saved.</strong>
+            <button type="button" @click="reload">Load the file</button>
+            <button type="button" @click="overwrite">Keep my version</button>
+          </div>
+
+          <section class="variants" aria-label="Variants">
+            <fieldset v-for="group in groups" :key="group.name">
+              <legend>{{ group.name }}</legend>
+              <span v-for="variant in group.members" :key="variant.id" class="chip" :class="{ off: !view.tickedIds.includes(variant.id) }" :style="{ '--hue': looks[variant.id].hue }">
+                <label><input v-model="view.tickedIds" type="checkbox" :value="variant.id" />{{ variant.name }}</label>
+                <button type="button" :title="'Change ' + variant.name" :aria-label="'Change ' + variant.name" @click="editVariant(variant)">✎</button>
+              </span>
+              <button type="button" class="add" :aria-label="'Add a variant to ' + group.name" @click="newVariant(group.name)">+ Add</button>
+            </fieldset>
+            <button type="button" class="add" @click="newVariant('')">+ {{ groups.length ? "Add in a new group" : "Add a variant" }}</button>
+          </section>
+
+          <label class="filter"><input v-model="view.onlyIncluded" type="checkbox" />Hide blocks that aren't in the output</label>
+
+          <section class="blocks" aria-label="Text blocks" @drop.prevent="drop" @dragend="endDrag">
+            <template v-for="(block, index) in blocks" :key="block.key">
+              <block-editor v-if="isVisible(block)" :block="block" :number="index + 1" :ticked="ticked" :looks="looks"
+                :active="block.key === view.activeKey" :repeat="merged.repeats.has(index)"
+                :selection="block.key === view.activeKey && hasSelection ? labelRange : null"
+                :class="view.dropTarget?.key === block.key && (view.dropTarget.after ? 'drop-after' : 'drop-before')"
+                @edit="(text, caret) => edit(index, text, caret)" @action="blockAction(index, $event)"
+                @label="labelWholeBlock(block.key)" @drag="startDrag(block.key, $event)" @dragover="dragOver(block.key, $event)"></block-editor>
+            </template>
+            <button type="button" class="add" @click="addBlock(blocks.length)">+ Add block</button>
+          </section>
+
+          <!-- The label bar has a fixed place, so text never moves while you select it -->
+          <section class="label-bar" aria-label="Labels" @keydown.esc="backToText">
+            <template v-if="activeBlock">
+              <strong v-if="hasSelection">Label the selected text ({{ labelRange[1] - labelRange[0] }} characters)</strong>
+              <strong v-else>Label all of block {{ activeIndex + 1 }}</strong>
+              <div class="label-options">
+                <label v-for="option in labelOptions" :key="option.id" class="chip" :class="{ off: option.state === 'off', universal: option.id === 'universal' }" :style="{ '--hue': option.hue }">
+                  <input type="checkbox" :checked="option.state === 'on'" :indeterminate="option.state === 'mixed'" @change="setLabel(option, $event)" />{{ option.name }}
+                </label>
+                <form @submit.prevent="addLabel">
+                  <input v-model="view.newLabel" aria-label="New label" placeholder="New label" />
+                  <button type="submit">Add</button>
+                </form>
+              </div>
+              <p class="note" role="alert">{{ view.labelMessage }}</p>
+            </template>
+            <p v-else class="note">Select text in a block to label it. With the keyboard: Shift+arrows to select, then Alt+L.</p>
+          </section>
+        </template>
+      </main>
+
+      <!-- Right: the result -->
+      <aside v-if="state.prompt" aria-label="Output">
+        <header>
+          <h2>Output</h2>
+          <label><input v-model="view.mode" type="radio" value="merged" />Merged</label>
+          <label><input v-model="view.mode" type="radio" value="separate" />Separate</label>
+        </header>
+        <section v-for="output in outputs" :key="output.title" class="output">
+          <header>
+            <h3>{{ output.title }}</h3>
+            <span class="note">{{ output.text.length.toLocaleString("en") }} characters</span>
+            <button type="button" class="primary" @click="copy(output, $event)">{{ view.copied?.title === output.title ? view.copied.message : "Copy" }}</button>
+          </header>
+          <pre tabindex="0">{{ output.text }}</pre>
+        </section>
+      </aside>
+
+      <dialog ref="dialogBox">
+        <form v-if="dialog.kind" @submit.prevent="submitDialog">
+          <template v-if="dialog.kind === 'prompt'">
+            <h2>New prompt</h2>
+            <label>Name<input v-model="dialog.name" autofocus /></label>
+          </template>
+          <template v-else-if="dialog.kind === 'variant'">
+            <h2>{{ dialog.id ? "Change variant" : "New variant" }}</h2>
+            <label>Name<input v-model="dialog.name" autofocus placeholder="For example Robotics" /></label>
+            <label>Group<input v-model="dialog.group" list="groups" placeholder="For example Setups" /></label>
+            <datalist id="groups"><option v-for="group in groups" :value="group.name"></option></datalist>
+            <label v-if="!dialog.id">Start with
+              <select v-model="dialog.copyOf">
+                <option value="">Only Universal text</option>
+                <option v-for="variant in variants" :value="variant.id">The same text as {{ variant.name }}</option>
+              </select>
+            </label>
+            <div v-else class="buttons">
+              <button type="button" @click="shiftVariant(dialog.id, -1)">← Earlier</button>
+              <button type="button" @click="shiftVariant(dialog.id, 1)">Later →</button>
+              <button type="button" class="danger" @click="deleteVariant(dialog.id)">Delete…</button>
+            </div>
+          </template>
+          <template v-else>
+            <h2>{{ dialog.title }}</h2>
+            <p>{{ dialog.message }}</p>
+          </template>
+          <p v-if="dialog.error" class="error" role="alert">{{ dialog.error }}</p>
+          <div class="buttons end">
+            <button type="button" @click="dialogBox.close()">Cancel</button>
+            <button type="submit" :class="dialog.kind === 'confirm' ? 'danger' : 'primary'">{{ dialog.kind === "confirm" ? dialog.button : dialog.id ? "Save" : "Add" }}</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+  </body>
+</html>
