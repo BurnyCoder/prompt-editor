@@ -1,6 +1,7 @@
 """Files on disk: nothing is lost on a round trip, and outside changes are never overwritten."""
 
 import random
+from pathlib import Path
 
 import pytest
 
@@ -116,3 +117,9 @@ def test_conflict_reports_the_current_version(store, prompt):
     with pytest.raises(VersionConflict) as conflict:
         store.write("coding", prompt, expected_version="old")
     assert conflict.value.current == version
+
+
+@pytest.mark.parametrize("prompt_id", ["coding", "claude-md-full"])
+def test_included_prompts_can_be_opened(prompt_id):
+    """These two files come with the repo, so a mistake in them would greet every new user with an error."""
+    assert PromptStore(Path(__file__).parent.parent / "prompts").read(prompt_id)[0].blocks

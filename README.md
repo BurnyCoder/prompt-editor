@@ -53,7 +53,7 @@ For example, with "Use uv." labelled Python and AI research:
 | AI research | once |
 | both | once |
 
-## The starter prompt
+## The included prompts
 
 `prompts/coding.yaml` is a Coding prompt with eight variants:
 
@@ -62,11 +62,13 @@ For example, with "Use uv." labelled Python and AI research:
 
 Ticking one setup gives a complete prompt. [Where its text comes from](docs/starter-prompt-sources.md)
 
+`prompts/claude-md-full.yaml` is the complete `CLAUDE.md` that most of the Coding prompt was made from. It has no variants, and each section is one Universal block. It includes the author's own details and folder paths, so change those if you use it.
+
 ## Your files
 
 Prompts are YAML files in `prompts/`, one per prompt. You can also edit them with other tools. If a file changes while you have unsaved edits, the app asks which version to keep instead of overwriting it. Deleted prompts move to `prompts/.trash/`. [File format](docs/file-format.md)
 
-**Git ignores your own prompts.** Only `coding.yaml` is tracked, so your prompts aren't published if you push a copy of this repo. Changes to `coding.yaml` are.
+**Git ignores your own prompts.** Only `coding.yaml` and `claude-md-full.yaml` are tracked, so your prompts aren't published if you push a copy of this repo. Changes to those two are.
 
 To keep a history of private prompts, put them in a private repo. Copy `.env.example` to `.env` and set:
 
