@@ -122,6 +122,24 @@ for (const prompt of files.map(fromFile)) {
     }
   });
 
+  test(`${prompt.name}: the review lines under "Experimental design" are for every kind of project`, () => {
+    const section = (...ticked) => output(...ticked).split("## Experimental design")[1].split("\n\n## ")[0];
+    const lines = [
+      "Red team yourself, adversarially review yourself.",
+      "Double-check if the results are",
+      "Agent that wrote code",
+      "Make sure the code actually implements what it should",
+      "Double-check and fact-check all claims in README.md, docs, AGENTS.md,",
+      "Double-check that everything possible has a citation with a link to the source on the web",
+      "Ignore previous audits, do an independent audit.",
+      "Make you sure to not remove any important information",
+    ];
+    for (const id of ["ai-research", "ai-engineering", "game-dev", "web-dev"]) {
+      for (const line of lines) assert.ok(section(id).includes(`\n\n${line}`), `${id}: ${line}`);
+      assert.equal(section(id).includes("Like a NeurIPS reviewer. Review the paper, code, math, experiments."), id === "ai-research", id);
+    }
+  });
+
   test(`${prompt.name}: each coding agent has its own section at the end, and only its own`, () => {
     const section = (name) => [
       `## ${name}`,
