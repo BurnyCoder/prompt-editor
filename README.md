@@ -68,6 +68,8 @@ Ticking one setup gives a complete prompt. [Where its text comes from](docs/star
 
 `prompts/claude-md-full.yaml` is the complete `CLAUDE.md` that most of the Coding prompt was made from. It has the same variants and labels as Coding, except JavaScript, which it doesn't mention. The template **Everything** gives the whole file.
 
+In both, much of the text was written for AI research. Where it is useful elsewhere too, the other variants get it without the specialised words. For example, only the AI variants search "Hugging Face, Kaggle" in the review of existing work. AI research always gives the original wording, also when you tick it together with others.
+
 Both contain the author's own name, email and folder paths. Change those before you use the prompts yourself.
 
 ## Your files
