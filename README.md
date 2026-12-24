@@ -62,7 +62,9 @@ For example, with "Use uv." labelled Python and AI research:
 
 Ticking one setup gives a complete prompt. [Where its text comes from](docs/starter-prompt-sources.md)
 
-`prompts/claude-md-full.yaml` is the complete `CLAUDE.md` that most of the Coding prompt was made from. It has no variants, and each section is one Universal block. It includes the author's own details and folder paths, so change those if you use it.
+`prompts/claude-md-full.yaml` is the complete `CLAUDE.md` that most of the Coding prompt was made from. It has no variants, and each section is one Universal block.
+
+Both contain the author's own name, email and folder paths. Change those before you use the prompts yourself.
 
 ## Your files
 
