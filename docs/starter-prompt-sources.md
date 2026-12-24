@@ -1,6 +1,17 @@
 # Where the starter prompt's text comes from
 
-Most of `prompts/coding.yaml` comes from the author's own instructions for coding agents, in their original wording. The full original is in `prompts/claude-md-full.yaml`. One paragraph that repeated an earlier section now refers to it instead. Some variants leave out words that only fit AI work. No words were replaced.
+Most of `prompts/coding.yaml` comes from the author's own instructions for coding agents, in their original wording. The full original is in `prompts/claude-md-full.yaml`. One paragraph that repeated an earlier section now refers to it instead. Some variants leave out words that only fit AI work.
+
+Six sentences are general versions of specialised ones that couldn't just be shortened:
+
+| New sentence | Based on | Variants |
+|---|---|---|
+| Resume an import, export or other job that runs longer than 30 minutes | Resuming training | All but AI research and AI engineering |
+| Check on a test, build or download that takes long | Checking on training | All but AI research and AI engineering |
+| Remove a paid server that isn't needed anymore | Removing a RunPod pod | Game dev, Web dev |
+| Explain the whole project in an image diagram | Explaining the paper in one | AI engineering, Game dev, Web dev |
+| Test edge cases of the code | Looking for counterexamples (Math) | Universal |
+| Change one thing at a time when looking for a cause | Comparing versions (AI engineering) | Universal |
 
 These sections are new. Facts were checked against the linked pages in December 2026. Everything without a link is general advice.
 

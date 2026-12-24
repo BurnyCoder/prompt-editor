@@ -32,6 +32,8 @@ for (const prompt of files.map(fromFile)) {
     for (const ticked of combinations) {
       assert.doesNotMatch(output(...ticked), /^## .*\s*(?=\n## |$(?![\s\S]))/m, `${ticked}`);
       for (const block of prompt.blocks.filter((block) => blockText(block).startsWith("## "))) {
+        // Without the heading "Paper", its one general line continues the section about writing style above it.
+        if (blockText(block).startsWith("## Paper") && !ticked.includes("ai-research")) continue;
         assert.match(compose([block], ticked).text, /^(## |$(?![\s\S]))/, `${ticked}`);
       }
     }
@@ -81,6 +83,42 @@ for (const prompt of files.map(fromFile)) {
     }
   });
 
+  test(`${prompt.name}: lines that are useful elsewhere aren't kept to AI research`, () => {
+    const software = ["ai-engineering", "game-dev", "web-dev"];
+    const languages = ["python", "javascript"];
+    const expected = [
+      // For everyone, with or without a variant.
+      ["Optimize for good", ids],
+      ["Do not add fluff filler words and sentences without technical meaning.", ids],
+      ["Add comprehensible timestamped logging.", ids],
+      ["Add useful comments to each file, function, and line of code", ids],
+      ["Make sure everything is updated and up to date according to the codebase", ids],
+      ["Double-check if the results are", ids],
+      // For whole projects.
+      ["Do a scientific method loop", [...software, "math"]],
+      ["Depending on the strength of the evidence, you can adjust the confidence of a claim", [...software, "math"]],
+      ["Design discriminating experiments.", software],
+      ["Don't cherry-pick.", software],
+      ["Specify whether your evidence is: correlation, causal tests,", software],
+      ["Split commits into meaningful functional units.", [...software, ...languages]],
+      ["Make sure that how to install, set up, and use everything is included.", [...software, ...languages]],
+      // For some.
+      ["make sure the math actually defines what it should", ["ai-engineering", "game-dev"]],
+      ["on the GPU instead of the CPU, when it's faster.", ["ai-engineering", "game-dev"]],
+    ];
+    for (const [phrase, others] of expected) {
+      const without = output().includes(phrase);
+      assert.equal(without, others === ids, `${phrase} with nothing ticked`);
+      const having = ids.filter((id) => id !== "math" || !phrase.includes("math actually")).filter((id) => output(id).includes(phrase));
+      assert.deepEqual(having, ids.filter((id) => id === "ai-research" || others.includes(id)), phrase);
+    }
+    // Specialised words in those lines stay with the variants they are for.
+    for (const words of ["Don't p-hack", "science with good", "ablation, steering", "model inference and training"]) {
+      assert.ok(output("ai-research").includes(words), words);
+      assert.ok(!output("game-dev", "web-dev", "math", "python").includes(words), words);
+    }
+  });
+
   test(`${prompt.name}: uv is only for Python setups, and React only for JavaScript and web`, () => {
     const having = (phrase) => ids.filter((id) => output(id).includes(phrase));
     assert.deepEqual(having("Use uv."), ["python", "ai-research", "ai-engineering", "python-scripting"]);
@@ -88,6 +126,21 @@ for (const prompt of files.map(fromFile)) {
     assert.deepEqual(having("React"), ids.includes("javascript") ? ["javascript", "web-dev"] : []);
   });
 }
+
+test("Coding: lines that only make sense with other words have a general version", () => {
+  const { blocks, variants } = fromFile(files[0]);
+  const having = (phrase) => variants.map(({ id }) => id).filter((id) => compose(blocks, [id]).text.includes(phrase));
+  const noTraining = ["python", "javascript", "math", "game-dev", "web-dev", "python-scripting"];
+  assert.deepEqual(having("If training will take longer than 30 minutes"), ["ai-research", "ai-engineering"]);
+  assert.deepEqual(having("If an import, export or other job will run longer than 30 minutes"), noTraining);
+  assert.deepEqual(having("When you're training something for longer"), ["ai-research", "ai-engineering"]);
+  assert.deepEqual(having("When a test, build or download takes long"), noTraining);
+  assert.deepEqual(having("If you use a paid server"), ["game-dev", "web-dev"]);
+  assert.deepEqual(having("Explain the whole project in an image diagram."), ["ai-engineering", "game-dev", "web-dev"]);
+  assert.deepEqual(having("Handle the loading, empty and error state"), ["javascript", "web-dev"]);
+  assert.equal(having("Test edge cases of the code too").length, variants.length);
+  assert.equal(having("When you look for the cause of a problem, change one thing at a time.").length, variants.length);
+});
 
 test("the Everything template gives the complete CLAUDE.md", () => {
   const { blocks, templates } = fromFile(files[1]);
