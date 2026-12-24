@@ -69,6 +69,18 @@ for (const prompt of files.map(fromFile)) {
     }
   });
 
+  test(`${prompt.name}: every combination ends its order of work with a critical review of its own work`, () => {
+    for (const ticked of combinations) {
+      const order = output(...ticked).split("## Order of work\n\n")[1]?.split("\n\n## ")[0] ?? "";
+      assert.match(order, /^(?:First|When)/, `${ticked}: the first step must not start with "After that"`);
+      assert.ok(order.includes("red team yourself, adversarially review yourself."), `${ticked}`);
+      assert.equal(order.includes("Like a NeurIPS reviewer."), ticked.includes("ai-research"), `${ticked}`);
+      // A single-file script shouldn't get a reports folder.
+      const onlyScript = ticked.every((id) => id === "python-scripting");
+      assert.equal(order.includes("reports/reviews folder"), !onlyScript, `${ticked}`);
+    }
+  });
+
   test(`${prompt.name}: uv is only for Python setups, and React only for JavaScript and web`, () => {
     const having = (phrase) => ids.filter((id) => output(id).includes(phrase));
     assert.deepEqual(having("Use uv."), ["python", "ai-research", "ai-engineering", "python-scripting"]);
