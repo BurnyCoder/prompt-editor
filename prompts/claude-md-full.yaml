@@ -148,28 +148,124 @@ blocks:
   text: "\n\nTrack pre/post-hoc analysis. "
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: "\n\nCheck for potential confounders. \n\nMake it reproducible. "
+  text: "\n\nCheck for potential confounders. \n\nMake it reproducible. \n\nRed team yourself, adversarially review yourself."
 - labels: [ai-research]
   continues: true
-  text: "\n\nRed team yourself, adversarially review yourself. Like a NeurIPS reviewer. Review the paper, code, math, experiments. Write review to the reports/reviews folder. \n\nDouble-check if the results are scientifically sound and accurate using scientific rigor. Make sure nothing, no substantial error in methodology, invalidates the scientific findings. \n\nMake sure there is no data leakage, that there are good baselines, controls, confounder analysis, error bars, proper generalization evals, ablations, controlling sensitivity to seed/hyperparams, having big enough samples, good statistical significance, confidence intervals, that there's no p-hacking, no graph crimes, etc. \n\nAgent that wrote code, math, paper etc. might have reward hacked, so make sure there is no reward hacking."
-- labels: [ai-research, math]
+  text: ' Like a NeurIPS reviewer.'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' Review the'
+- labels: [ai-research]
+  continues: true
+  text: ' paper,'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' code'
+- labels: [ai-research, ai-engineering, game-dev]
+  continues: true
+  text: ', math'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ', experiments'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ". Write review to the reports/reviews folder. \n\nDouble-check if the results are "
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: 'scientifically sound and '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: accurate
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' using scientific rigor'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: .
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' Make sure nothing, no substantial error in methodology, invalidates the scientific findings.'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' '
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: "\n\nMake sure there is no data leakage, that there are good baselines, controls, confounder analysis, error bars, proper generalization evals, ablations, controlling sensitivity to seed/hyperparams, having big enough samples, good statistical significance, confidence intervals, that there's no p-hacking, no graph crimes, etc. "
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: |2-
 
 
-    Fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible.
+    Agent that wrote code
+- labels: [ai-research, ai-engineering, game-dev]
+  continues: true
+  text: ', math'
 - labels: [ai-research]
+  continues: true
+  text: ', paper'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' etc. might have reward hacked, so make sure there is no reward hacking.'
+- labels: [ai-research, ai-engineering, math, game-dev, web-dev]
+  continues: true
+  text: |2-
+
+
+    Fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense
+- labels: [ai-research, ai-engineering, math]
+  continues: true
+  text: ' according to how its used in the scientific fields'
+- labels: [ai-research, ai-engineering, math, game-dev, web-dev]
+  continues: true
+  text: .
+- labels: [ai-research, ai-engineering, math]
+  continues: true
+  text: ' Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible.'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: |2-
 
 
     Make sure the code actually implements what it should, and if it reuses existing methods, make sure it implements them as closely as possible to standard implementations in codebases on the internet.
-- labels: [ai-research, math]
+- labels: [ai-research, ai-engineering, math, game-dev]
   continues: true
   text: "\n\nMake sure the math actually defines what it should, and if it reuses existing methods, make sure it defines them as closely as possible to standard definitions in papers on the internet. "
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: |2-
+
+
+    Make sure that the evaluation of the hypotheses is correct.
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+
+
+    Double-check and fact-check all claims in README.md, docs, AGENTS.md,
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' results,'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' code,'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' experiment reports, experiment files,'
 - labels: [ai-research]
   continues: true
-  text: "\n\nMake sure that the evaluation of the hypotheses is correct.\n\nDouble-check and fact-check all claims in README.md, docs, AGENTS.md, results, code, experiment reports, experiment files, paper, Hugging Face card, visuals, UI, etc., and fix them; make sure there are no factual errors or hallucinations. \n\nDouble-check that everything possible has a citation with a link to the source on the web and/or in local results. \n\nIgnore previous audits, do an independent audit.\n\nMake you sure to not remove any important information and visualizations in the audit."
+  text: ' paper,'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' Hugging Face card,'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: " visuals, UI, etc., and fix them; make sure there are no factual errors or hallucinations. \n\nDouble-check that everything possible has a citation with a link to the source on the web"
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' and/or in local results'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ". \n\nIgnore previous audits, do an independent audit.\n\nMake you sure to not remove any important information and visualizations in the audit."
 - labels: [universal]
   text: "## Grounding and technical correctness\n\nGround yourself in as clear ground truths as you can find, using exact symbolic code or by searching the web, when applicable. \n\nMake sure as many lines of code as possible are grounded in some library docs, guides on the internet, GitHub repos, programming language docs, etc., and cite them; add sources in comments. Make sure to double-check the accuracy of your code while implementing code from these sources to minimize hallucinations. \n\nMake sure ground truth and constraints of the field(s) are respected and satisfied. \n\nIf the project's architecture, "
 - labels: [ai-research, ai-engineering, math]
