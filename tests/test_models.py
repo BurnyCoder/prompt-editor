@@ -59,3 +59,24 @@ def test_names_are_compared_like_in_the_page(prompt_data):
     ]
     prompt_data["blocks"] = []
     assert len(Prompt.model_validate(prompt_data).variants) == 2
+
+
+def test_templates_are_optional(prompt_data):
+    """Files written before templates existed must still open."""
+    assert Prompt.model_validate(prompt_data).templates == []
+
+
+@pytest.mark.parametrize(
+    ("templates", "message"),
+    [
+        ([{"name": "A", "variants": ["rust"]}], "template A has an unknown variant: rust"),
+        ([{"name": "A", "variants": ["universal"]}], "template A has an unknown variant: universal"),
+        ([{"name": "A", "variants": ["python", "python"]}], "template A has the same variant twice"),
+        ([{"name": "A", "variants": []}, {"name": "a ", "variants": []}], "two templates are named a"),
+        ([{"name": " ", "variants": []}], "at least 1 character"),
+    ],
+)
+def test_rejects_bad_templates(prompt_data, templates, message):
+    prompt_data["templates"] = templates
+    with pytest.raises(ValidationError, match=message):
+        Prompt.model_validate(prompt_data)

@@ -8,8 +8,8 @@ import { computed, createApp, nextTick, onMounted, reactive, ref, watch } from "
 import { BlockEditor } from "./block-editor.js";
 import { usePrompts, withKey } from "./prompt-file.js";
 import {
-  UNIVERSAL, addVariant, blockText, compose, editText, isIncluded, labelState, moveVariant, relabel,
-  removeVariant, repeatedBlocks, snapToLines, toFile, updateVariant,
+  UNIVERSAL, addTemplate, addVariant, blockText, compose, editText, isIncluded, isTicked, labelState, moveVariant,
+  relabel, removeTemplate, removeVariant, repeatedBlocks, snapToLines, toFile, updateTemplate, updateVariant,
 } from "./prompt-model.js";
 
 /** Remember a choice in this browser. It isn't part of the prompt, so it doesn't belong in the file. */
@@ -52,14 +52,14 @@ function setup() {
     ...Object.fromEntries(variants.value.map(({ id, name }, index) => [id, { name, hue: (145 + index * 137.5) % 360 }])),
   }));
 
+  /** What you get for some variants, in words. */
+  const describe = (ids) => ids.map((id) => looks.value[id]?.name ?? id).join(" + ") || "Universal text only";
+
   /** One output for all ticked variants, or one for each of them in separate mode. */
   const outputs = computed(() => {
     const separate = view.mode === "separate" && ticked.value.length > 0;
     const selections = separate ? ticked.value.map((id) => [id]) : [ticked.value];
-    return selections.map((ids) => ({
-      title: ids.map((id) => looks.value[id].name).join(" + ") || "Universal text only",
-      ...compose(blocks.value, ids),
-    }));
+    return selections.map((ids) => ({ title: describe(ids), ...compose(blocks.value, ids) }));
   });
   const repeats = computed(() => repeatedBlocks(outputs.value));
 
@@ -236,9 +236,9 @@ function setup() {
 
   const dialogBox = ref(null);
   const dialog = reactive({ kind: null, error: "", busy: false });
-  /** Show a dialog: "prompt" (new prompt), "variant" (add or change one) or "confirm". */
+  /** Show a dialog: "prompt" (new prompt), "variant" or "template" (add or change one), or "confirm". */
   async function showDialog(kind, fields) {
-    Object.assign(dialog, { kind, id: null, error: "", afterwards: null, ...fields });
+    Object.assign(dialog, { kind, id: null, button: "Save", error: "", afterwards: null, ...fields });
     await nextTick();
     dialogBox.value.showModal();
   }
@@ -259,7 +259,7 @@ function setup() {
 
   const newPrompt = () =>
     showDialog("prompt", {
-      name: "",
+      name: "", button: "Add",
       action: async () => {
         if (dialog.name.trim() === "") throw new Error("The prompt needs a name.");
         await files.create(dialog.name.trim());
@@ -291,7 +291,7 @@ function setup() {
 
   const newVariant = (group) =>
     showDialog("variant", {
-      id: null, name: "", group, copyOf: "",
+      name: "", group, copyOf: "", button: "Add",
       action: () => {
         const { prompt, id } = addVariant(state.prompt, dialog);
         change(prompt);
@@ -306,16 +306,49 @@ function setup() {
     const { removedTexts } = removeVariant(state.prompt, id);
     const count = removedTexts.filter((text) => text.trim() !== "").length;
     const lost = count === 1 ? "1 piece of text has" : `${count} pieces of text have`;
+    const templates = state.prompt.templates.filter((template) => template.variants.includes(id));
+    const names = templates.map(({ name }) => name).join(", ");
     dialogBox.value.close();
     showDialog("confirm", {
       title: `Delete ${looks.value[id].name}?`,
-      message: count === 0
-        ? "No text is lost, because all of its text has other labels too."
-        : `${lost} only this label and will be deleted too. Text with other labels stays. You can undo this.`,
+      message: [
+        count === 0
+          ? "No text is lost, because all of its text has other labels too."
+          : `${lost} only this label and will be deleted too. Text with other labels stays.`,
+        names && `It is also taken out of these templates: ${names}.`,
+        "You can undo this.",
+      ].filter(Boolean).join(" "),
       button: "Delete variant",
       // Worked out again when you confirm, because the file may have been reloaded since the dialog opened.
       action: () => change(removeVariant(state.prompt, id).prompt),
     });
+  }
+
+  // ---------- Templates ----------
+
+  const useTemplate = ({ variants: ids }) => (view.tickedIds = [...ids]);
+
+  function newTemplate() {
+    const ids = ticked.value;
+    showDialog("template", {
+      name: describe(ids), variants: ids,
+      action: () => change(addTemplate(state.prompt, { name: dialog.name, variants: ids })),
+    });
+  }
+
+  const editTemplate = ({ name, variants: ids }) =>
+    showDialog("template", {
+      id: name, name, variants: ids, useTicked: false,
+      action: () => {
+        const changes = { name: dialog.name, variants: dialog.useTicked ? ticked.value : ids };
+        change(updateTemplate(state.prompt, name, changes));
+      },
+    });
+
+  /** No question first: no text is lost, and Undo brings the template back. */
+  function deleteTemplate(name) {
+    change(removeTemplate(state.prompt, name));
+    dialogBox.value.close();
   }
 
   // ---------- Keyboard and start ----------
@@ -350,7 +383,8 @@ function setup() {
     ...files, undo, redo, view, variants, ticked, groups, looks, outputs, repeats, copy, blocks, isVisible, edit, addBlock,
     blockAction, startDrag, dragOver, drop, endDrag, activeIndex, activeBlock, hasSelection, labelRange, labelOptions,
     setLabel, addLabel, labelWholeBlock, backToText, dialog, dialogBox, submitDialog, newPrompt, duplicatePrompt,
-    renamePrompt, deletePrompt, newVariant, editVariant, deleteVariant,
+    renamePrompt, deletePrompt, newVariant, editVariant, deleteVariant, describe, isTicked, useTemplate, newTemplate,
+    editTemplate, deleteTemplate,
     shiftVariant: (id, step) => change(moveVariant(state.prompt, id, step)),
   };
 }

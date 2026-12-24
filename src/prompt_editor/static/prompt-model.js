@@ -3,7 +3,7 @@
 // Global context: app.js and block-editor.js draw the page and call these functions. Nothing here
 // touches the page or the network, so tests/prompt-model.test.mjs can run it in plain Node.
 //
-// Shape in memory: a prompt has variants and blocks. A block has pieces, and each piece is some text
+// Shape in memory: a prompt has variants, templates and blocks. A block has pieces, and each piece is some text
 // with its labels. Most blocks have one piece. Labelling a few words splits a block into several.
 // Every function returns a new object and leaves its input unchanged, so undo can keep old prompts.
 
@@ -23,11 +23,11 @@ export function fromFile(file) {
 }
 
 /** The reverse of fromFile. */
-export function toFile({ name, variants, blocks }) {
+export function toFile({ name, variants, templates, blocks }) {
   const flat = blocks.flatMap(({ pieces }) =>
     pieces.map(({ labels, text }, index) => (index === 0 ? { labels, text } : { labels, continues: true, text })),
   );
-  return { name, variants, blocks: flat };
+  return { name, variants, templates, blocks: flat };
 }
 
 // ---------- Composing the output ----------
@@ -231,7 +231,8 @@ export function moveVariant(prompt, id, step) {
   return { ...prompt, variants };
 }
 
-/** Delete a variant. Text with no other label goes with it, and is returned so the page can warn first. */
+/** Delete a variant, also from templates. Text with no other label goes with it, and is returned so the page can
+ *  warn first. */
 export function removeVariant(prompt, id) {
   const pieces = prompt.blocks.flatMap((block) => block.pieces);
   const removedTexts = pieces.filter(({ labels }) => labels.length === 1 && labels[0] === id).map(({ text }) => text);
@@ -239,7 +240,12 @@ export function removeVariant(prompt, id) {
     .map((block) => ({ ...block, pieces: block.pieces.filter((piece) => piece.labels.length > 0) }))
     .filter((block) => block.pieces.length > 0)
     .map((block) => ({ ...block, pieces: tidy(block.pieces) }));
-  return { prompt: { ...prompt, variants: prompt.variants.filter((variant) => variant.id !== id), blocks }, removedTexts };
+  const variants = prompt.variants.filter((variant) => variant.id !== id);
+  const templates = prompt.templates.map((template) => ({
+    ...template,
+    variants: template.variants.filter((other) => other !== id),
+  }));
+  return { prompt: { ...prompt, variants, templates, blocks }, removedTexts };
 }
 
 /** Turn a name into an id that isn't taken: "C++" becomes "c", or "c-2" if "c" exists. */
@@ -255,14 +261,23 @@ export function uniqueId(name, taken, fallback) {
 
 /** Return the cleaned name and group, or throw an error that can be shown to the user as it is. */
 function checkVariant(prompt, id, { name, group }) {
-  const clean = name.trim();
-  const same = (other) => other.toLowerCase() === clean.toLowerCase();
-  if (clean === "") throw new Error("The variant needs a name.");
-  if (same(UNIVERSAL)) throw new Error("Universal is built in, so a variant can't use that name.");
-  if (prompt.variants.some((variant) => variant.id !== id && same(variant.name))) {
-    throw new Error(`There is already a variant named ${clean}.`);
-  }
+  const clean = checkName(name, "variant", prompt.variants.filter((variant) => variant.id !== id));
+  if (haveSameName(clean, UNIVERSAL)) throw new Error("Universal is built in, so a variant can't use that name.");
   return { name: clean, group: group.trim() || "Variants" };
+}
+
+/** Return the name without spaces around it, or throw an error if it is empty or one of the others has it. */
+function checkName(name, kind, others) {
+  const clean = name.trim();
+  if (clean === "") throw new Error(`The ${kind} needs a name.`);
+  if (others.some((other) => haveSameName(other.name, clean))) {
+    throw new Error(`There is already a ${kind} named ${clean}.`);
+  }
+  return clean;
+}
+
+function haveSameName(a, b) {
+  return a.toLowerCase() === b.toLowerCase();
 }
 
 /** Apply a function to the labels of every piece. */
@@ -271,4 +286,27 @@ function mapLabels(blocks, change) {
     ...block,
     pieces: block.pieces.map((piece) => ({ ...piece, labels: change(piece.labels) })),
   }));
+}
+
+// ---------- Templates: saved choices of ticked variants. Their names are unique, so they need no ids. ----------
+
+export function addTemplate(prompt, { name, variants }) {
+  const template = { name: checkName(name, "template", prompt.templates), variants };
+  return { ...prompt, templates: [...prompt.templates, template] };
+}
+
+/** Replace the name and variants of the template that is called oldName so far. */
+export function updateTemplate(prompt, oldName, { name, variants }) {
+  const others = prompt.templates.filter((template) => template.name !== oldName);
+  const changed = { name: checkName(name, "template", others), variants };
+  return { ...prompt, templates: prompt.templates.map((template) => (template.name === oldName ? changed : template)) };
+}
+
+export function removeTemplate(prompt, name) {
+  return { ...prompt, templates: prompt.templates.filter((template) => template.name !== name) };
+}
+
+/** Say whether exactly the template's variants are ticked. */
+export function isTicked({ variants }, ticked) {
+  return variants.length === ticked.length && variants.every((id) => ticked.includes(id));
 }

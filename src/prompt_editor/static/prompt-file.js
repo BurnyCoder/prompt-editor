@@ -163,7 +163,7 @@ export function usePrompts() {
   }
 
   /** Save a new prompt and open it. Without content it starts as one empty Universal block. */
-  async function create(name, content = { variants: [], blocks: [{ labels: [UNIVERSAL], text: "" }] }) {
+  async function create(name, content = { variants: [], templates: [], blocks: [{ labels: [UNIVERSAL], text: "" }] }) {
     await saveOrFail();
     await refreshList();
     const id = uniqueId(name, state.list.map((item) => item.id), "prompt");
