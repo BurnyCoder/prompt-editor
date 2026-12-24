@@ -11,10 +11,11 @@ dist/
 .env
 logs/
 
-# Your own prompts stay private: only the starter prompt is published.
+# Your own prompts stay private: only the prompts listed here are published.
 # To publish another one, add a line like the last one with its file name.
 prompts/*
 !prompts/coding.yaml
+!prompts/claude-md-full.yaml
 
 # Local settings of coding agents
 .claude/
