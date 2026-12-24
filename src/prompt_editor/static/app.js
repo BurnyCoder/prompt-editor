@@ -9,7 +9,7 @@ import { BlockEditor } from "./block-editor.js";
 import { usePrompts, withKey } from "./prompt-file.js";
 import {
   UNIVERSAL, addVariant, blockText, compose, editText, isIncluded, labelState, moveVariant, relabel,
-  removeVariant, snapToLines, toFile, updateVariant,
+  removeVariant, repeatedBlocks, snapToLines, toFile, updateVariant,
 } from "./prompt-model.js";
 
 /** Remember a choice in this browser. It isn't part of the prompt, so it doesn't belong in the file. */
@@ -31,11 +31,13 @@ function setup() {
     newLabel: "",
     copied: null, // { title, message } for the output that was just copied
     dropTarget: null, // { key, after } while dragging a block
+    nameDraft: null, // the prompt's name while it is being typed, because it may be empty for a moment
   });
 
   // ---------- Variants and output ----------
 
   const variants = computed(() => state.prompt?.variants ?? []);
+  const blocks = computed(() => state.prompt?.blocks ?? []);
   // In variant order, not in the order of ticking. This also skips variants that no longer exist.
   const ticked = computed(() => variants.value.map(({ id }) => id).filter((id) => view.tickedIds.includes(id)));
   const groups = computed(() => {
@@ -49,14 +51,16 @@ function setup() {
     ...Object.fromEntries(variants.value.map(({ id, name }, index) => [id, { name, hue: (145 + index * 137.5) % 360 }])),
   }));
 
-  const merged = computed(() => compose(state.prompt?.blocks ?? [], ticked.value));
+  /** One output for all ticked variants, or one for each of them in separate mode. */
   const outputs = computed(() => {
-    const names = ticked.value.map((id) => looks.value[id].name);
-    if (view.mode === "merged" || names.length === 0) {
-      return [{ title: names.join(" + ") || "Universal text only", text: merged.value.text }];
-    }
-    return ticked.value.map((id, index) => ({ title: names[index], text: compose(state.prompt.blocks, [id]).text }));
+    const separate = view.mode === "separate" && ticked.value.length > 0;
+    const selections = separate ? ticked.value.map((id) => [id]) : [ticked.value];
+    return selections.map((ids) => ({
+      title: ids.map((id) => looks.value[id].name).join(" + ") || "Universal text only",
+      ...compose(blocks.value, ids),
+    }));
   });
+  const repeats = computed(() => repeatedBlocks(outputs.value));
 
   async function copy({ title, text }, event) {
     const shown = event.target.closest(".output").querySelector("pre");
@@ -81,7 +85,6 @@ function setup() {
 
   // ---------- Blocks ----------
 
-  const blocks = computed(() => state.prompt?.blocks ?? []);
   const isVisible = (block) =>
     !view.onlyIncluded || block.key === view.activeKey || block.pieces.some((piece) => isIncluded(piece, ticked.value));
   const setBlocks = (next, typingKey) => change({ ...state.prompt, blocks: next }, typingKey);
@@ -132,11 +135,15 @@ function setup() {
     const { top, height } = event.currentTarget.getBoundingClientRect();
     view.dropTarget = { key, after: event.clientY > top + height / 2 };
   }
-  function drop() {
+  function drop(event) {
+    if (draggedKey === null) return; // Selected text dragged into a text box: leave that to the browser.
+    event.preventDefault();
     const position = (key) => blocks.value.findIndex((block) => block.key === key);
-    if (draggedKey !== null && view.dropTarget) {
-      const from = position(draggedKey);
-      const target = position(view.dropTarget.key) + (view.dropTarget.after ? 1 : 0);
+    const from = position(draggedKey);
+    const over = position(view.dropTarget?.key);
+    // Both are -1 if the file was reloaded during the drag, because its blocks then have new keys.
+    if (from >= 0 && over >= 0) {
+      const target = over + (view.dropTarget.after ? 1 : 0);
       moveBlock(from, target > from ? target - 1 : target); // Taking the block out shifts later ones by one.
     }
     endDrag();
@@ -210,24 +217,38 @@ function setup() {
     box?.setSelectionRange(...selection);
   }
 
+  /** Undo or redo. If that changes the text of the active block, its old selection would cover other words. */
+  function step(move) {
+    const activeText = () => activeBlock.value && blockText(activeBlock.value);
+    const before = activeText();
+    move();
+    if (activeText() !== before) view.selection = [0, 0];
+  }
+  const undo = () => step(files.undo);
+  const redo = () => step(files.redo);
+
   // ---------- Dialogs ----------
 
   const dialogBox = ref(null);
-  const dialog = reactive({ kind: null, error: "" });
+  const dialog = reactive({ kind: null, error: "", busy: false });
   /** Show a dialog: "prompt" (new prompt), "variant" (add or change one) or "confirm". */
   async function showDialog(kind, fields) {
-    Object.assign(dialog, { kind, error: "", afterwards: null, ...fields });
+    Object.assign(dialog, { kind, id: null, error: "", afterwards: null, ...fields });
     await nextTick();
     dialogBox.value.showModal();
   }
   /** Run the dialog's action. If it fails, the dialog stays open and shows why. */
   async function submitDialog() {
+    if (dialog.busy) return; // Without this, a double click on "Delete prompt" would delete the next one too.
+    dialog.busy = true;
     try {
       await dialog.action();
       dialogBox.value.close();
       dialog.afterwards?.(); // Last, because closing puts the focus back where it was before.
     } catch (error) {
       dialog.error = error.message;
+    } finally {
+      dialog.busy = false;
     }
   }
 
@@ -241,7 +262,19 @@ function setup() {
       afterwards: () => document.querySelector("[data-block-key]")?.focus(),
     });
 
-  const duplicatePrompt = () => files.create(`${state.prompt.name} copy`, toFile(state.prompt));
+  async function duplicatePrompt() {
+    try {
+      await files.create(`${state.prompt.name} copy`, toFile(state.prompt));
+    } catch (error) {
+      state.status = `Not duplicated. ${error.message}`;
+    }
+  }
+
+  /** Save the name while it is typed. An empty one isn't allowed, so then the last one stays. */
+  function renamePrompt(name) {
+    view.nameDraft = name;
+    if (name.trim() !== "") change({ ...state.prompt, name: name.trim() }, "name");
+  }
 
   const deletePrompt = () =>
     showDialog("confirm", {
@@ -265,7 +298,7 @@ function setup() {
     showDialog("variant", { id, name, group, action: () => change(updateVariant(state.prompt, id, dialog)) });
 
   function deleteVariant(id) {
-    const { prompt, removedTexts } = removeVariant(state.prompt, id);
+    const { removedTexts } = removeVariant(state.prompt, id);
     const count = removedTexts.filter((text) => text.trim() !== "").length;
     const lost = count === 1 ? "1 piece of text has" : `${count} pieces of text have`;
     dialogBox.value.close();
@@ -275,7 +308,8 @@ function setup() {
         ? "No text is lost, because all of its text has other labels too."
         : `${lost} only this label and will be deleted too. Text with other labels stays. You can undo this.`,
       button: "Delete variant",
-      action: () => change(prompt),
+      // Worked out again when you confirm, because the file may have been reloaded since the dialog opened.
+      action: () => change(removeVariant(state.prompt, id).prompt),
     });
   }
 
@@ -292,8 +326,8 @@ function setup() {
     const key = event.key.toLowerCase();
     if (key !== "z" && key !== "y") return;
     event.preventDefault();
-    if (key === "y" || event.shiftKey) files.redo();
-    else files.undo();
+    if (key === "y" || event.shiftKey) redo();
+    else undo();
   });
 
   onMounted(async () => {
@@ -308,11 +342,10 @@ function setup() {
   });
 
   return {
-    ...files, view, variants, ticked, groups, looks, merged, outputs, copy, blocks, isVisible, edit, addBlock,
+    ...files, undo, redo, view, variants, ticked, groups, looks, outputs, repeats, copy, blocks, isVisible, edit, addBlock,
     blockAction, startDrag, dragOver, drop, endDrag, activeIndex, activeBlock, hasSelection, labelRange, labelOptions,
     setLabel, addLabel, labelWholeBlock, backToText, dialog, dialogBox, submitDialog, newPrompt, duplicatePrompt,
-    deletePrompt, newVariant, editVariant, deleteVariant,
-    renamePrompt: (name) => name.trim() && change({ ...state.prompt, name }, "name"),
+    renamePrompt, deletePrompt, newVariant, editVariant, deleteVariant,
     shiftVariant: (id, step) => change(moveVariant(state.prompt, id, step)),
   };
 }

@@ -37,7 +37,7 @@
 
         <template v-if="state.prompt">
           <header class="prompt-header">
-            <input class="prompt-name" aria-label="Prompt name" :value="state.prompt.name" @input="renamePrompt($event.target.value)" />
+            <input class="prompt-name" aria-label="Prompt name" :value="view.nameDraft ?? state.prompt.name" @input="renamePrompt($event.target.value)" @blur="view.nameDraft = null" />
             <span class="status" role="status">{{ state.status }}</span>
             <button type="button" :disabled="state.undoCount === 0" title="Undo (Ctrl+Z)" @click="undo">Undo</button>
             <button type="button" :disabled="state.redoCount === 0" title="Redo (Ctrl+Y)" @click="redo">Redo</button>
@@ -65,10 +65,10 @@
 
           <label class="filter"><input v-model="view.onlyIncluded" type="checkbox" />Hide blocks that aren't in the output</label>
 
-          <section class="blocks" aria-label="Text blocks" @drop.prevent="drop" @dragend="endDrag">
+          <section class="blocks" aria-label="Text blocks" @drop="drop" @dragend="endDrag">
             <template v-for="(block, index) in blocks" :key="block.key">
               <block-editor v-if="isVisible(block)" :block="block" :number="index + 1" :ticked="ticked" :looks="looks"
-                :active="block.key === view.activeKey" :repeat="merged.repeats.has(index)"
+                :active="block.key === view.activeKey" :repeat="repeats.has(index)"
                 :selection="block.key === view.activeKey && hasSelection ? labelRange : null"
                 :class="view.dropTarget?.key === block.key && (view.dropTarget.after ? 'drop-after' : 'drop-before')"
                 @edit="(text, caret) => edit(index, text, caret)" @action="blockAction(index, $event)"
@@ -145,7 +145,7 @@
           <p v-if="dialog.error" class="error" role="alert">{{ dialog.error }}</p>
           <div class="buttons end">
             <button type="button" @click="dialogBox.close()">Cancel</button>
-            <button type="submit" :class="dialog.kind === 'confirm' ? 'danger' : 'primary'">{{ dialog.kind === "confirm" ? dialog.button : dialog.id ? "Save" : "Add" }}</button>
+            <button type="submit" :disabled="dialog.busy" :class="dialog.kind === 'confirm' ? 'danger' : 'primary'">{{ dialog.kind === "confirm" ? dialog.button : dialog.id ? "Save" : "Add" }}</button>
           </div>
         </form>
       </dialog>

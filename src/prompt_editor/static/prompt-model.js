@@ -40,20 +40,28 @@ export function isIncluded(piece, ticked) {
 /**
  * Build the prompt for the ticked variants.
  * Text with several ticked labels is visited once, so it appears once. A block whose text already
- * appeared is left out, and its index is returned in repeats so the page can mark it.
+ * appeared is left out. used and repeats hold the indexes of the blocks that are in and left out that way.
  */
 export function compose(blocks, ticked) {
   const texts = new Set(); // A Set keeps insertion order, so it is both the output and the "seen" list.
+  const used = new Set();
   const repeats = new Set();
   blocks.forEach((block, index) => {
     const included = block.pieces.filter((piece) => isIncluded(piece, ticked));
     // Drop blank lines at the start and any space at the end. Indentation of the first line stays.
     const text = joinTexts(included).replace(/^(?:[^\S\n]*\n)+/, "").trimEnd();
     if (text === "") return;
-    if (texts.has(text)) repeats.add(index);
+    (texts.has(text) ? repeats : used).add(index);
     texts.add(text);
   });
-  return { text: [...texts].join("\n\n"), repeats };
+  return { text: [...texts].join("\n\n"), used, repeats };
+}
+
+/** The indexes of blocks to mark as repeats. With several outputs, one that is used anywhere isn't one. */
+export function repeatedBlocks(outputs) {
+  const all = new Set(outputs.flatMap(({ repeats }) => [...repeats]));
+  for (const { used } of outputs) used.forEach((index) => all.delete(index));
+  return all;
 }
 
 /** The full text of a block, whatever is ticked. */
