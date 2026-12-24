@@ -118,7 +118,7 @@ for (const prompt of files.map(fromFile)) {
       assert.deepEqual(having, ids.filter((id) => id === "ai-research" || others.includes(id)), phrase);
     }
     // Specialised words in those lines stay with the variants they are for.
-    for (const words of ["Don't p-hack", "science with good", "ablation, steering", "model inference and training"]) {
+    for (const words of ["data leakage", "proper generalization evals", "hyperparams", "other training issues", "science with good", "steering", "model inference and training"]) {
       assert.ok(output("ai-research").includes(words), words);
       assert.ok(!output("game-dev", "web-dev", "math", "python").includes(words), words);
     }
@@ -152,6 +152,27 @@ for (const prompt of files.map(fromFile)) {
     }
   });
 
+  test(`${prompt.name}: whole projects get the statistics for playtests, A/B tests and measurements`, () => {
+    for (const id of ["ai-research", "ai-engineering", "game-dev", "web-dev"]) {
+      const section = output(id).split("\n\n## Experimental design and statistical rigor\n")[1]?.split("\n\n## ")[0] ?? "";
+      for (const line of [
+        "Use statistical rigor.",
+        "Pre-specify the hypothesis, primary metric, and analysis plan.",
+        "You can explore to gain information for hypotheses.",
+        "Have good controls, random controls, and so on.",
+        "Do causal tests with ablations and interventions",
+        "Statistically significant positive results are good. Have error bars and confidence intervals. Also report negative results.",
+        "Don't cherry-pick. Don't p-hack.",
+        "Track pre/post-hoc analysis.",
+        "having big enough samples, good statistical significance, confidence intervals, that there's no p-hacking, no graph crimes, etc.",
+        "Make sure that the evaluation of the hypotheses is correct.",
+      ]) assert.ok(section.includes(line), `${id}: ${line}`);
+      assert.equal(section.includes("sensitivity to the seed."), id !== "web-dev", id);
+      // What the experiments use is also in the tables about them.
+      assert.match(output(id), /scores for new method\(s\), baseline\(s\), control\(s\) \(random controls, etc\.\), ablation\(s\)\./, id);
+    }
+  });
+
   test(`${prompt.name}: whole projects and math get a paper, without the words for AI papers`, () => {
     const paper = (id) => output(id).split("\n\n## Paper\n")[1]?.split("\n\n## ")[0];
     const projects = ["ai-research", "ai-engineering", "game-dev", "web-dev"];
@@ -161,7 +182,7 @@ for (const prompt of files.map(fromFile)) {
       assert.ok(paper(id).includes(ai ? "a good ML/AI paper posted to arXiv and NeurIPS, when" : "a good paper posted to arXiv, when"), id);
       for (const line of ["Include an abstract,", "State novelty.", "Include both positive and negative results.", "Add today's date."]) assert.ok(paper(id).includes(line), `${id}: ${line}`);
       assert.ok(output(id).includes("Write paper.pdf and summary.md into the reports folder."), id);
-      if (!ai) assert.doesNotMatch(output(id), /NeurIPS|ML\/AI|AI\/ML|ablation|eval scores/, id);
+      if (!ai) assert.doesNotMatch(output(id), /NeurIPS|ML\/AI|AI\/ML|eval scores/, id);
     }
     for (const id of projects) {
       assert.match(paper(id), /Add a table showcasing (?:eval )?scores for new method\(s\), baseline\(s\)/, id);
