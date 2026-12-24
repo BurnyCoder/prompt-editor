@@ -48,3 +48,13 @@ def test_serves_the_page_with_a_script_type_browsers_accept(client):
     script = client.get("/app.js")
     assert script.headers["content-type"].startswith("text/javascript")
     assert script.headers["cache-control"] == "no-cache"
+
+
+def test_other_websites_cannot_show_the_app_in_a_frame(client):
+    """Otherwise a website could trick you into clicking the app's buttons."""
+    assert client.get("/").headers["content-security-policy"] == "frame-ancestors 'none'"
+
+
+def test_conflict_response_has_the_current_version(client, prompt_data):
+    version = client.put("/api/prompts/coding", json={"prompt": prompt_data, "version": None}).json()["version"]
+    assert client.put("/api/prompts/coding", json={"prompt": prompt_data, "version": "old"}).json()["version"] == version

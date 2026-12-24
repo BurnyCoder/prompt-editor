@@ -92,3 +92,27 @@ def test_broken_file_is_reported_not_hidden(store, prompt, content):
     with pytest.raises(InvalidPromptFile):
         store.read("broken")
     assert [(item["id"], item["error"] is None) for item in store.list()] == [("broken", False), ("good", True)]
+
+
+def test_repeated_keys_are_reported(store):
+    """YAML readers usually keep only the last of two equal keys, and the next save would drop the first text."""
+    store.path("twice").write_text(
+        "name: X\nvariants: []\nblocks:\n- labels: [universal]\n  text: first\n  text: second\n", "utf-8"
+    )
+    with pytest.raises(InvalidPromptFile, match="text"):
+        store.read("twice")
+
+
+def test_value_yaml_cannot_convert_is_reported(store, prompt):
+    """Unquoted text that looks like a date but isn't one makes PyYAML raise a plain ValueError."""
+    store.write("good", prompt, expected_version=None)
+    store.path("date").write_text("name: X\nvariants: []\nblocks:\n- labels: [universal]\n  text: 2024-13-45\n", "utf-8")
+    assert [(item["id"], item["error"] is None) for item in store.list()] == [("date", False), ("good", True)]
+
+
+def test_conflict_reports_the_current_version(store, prompt):
+    """The page needs it to replace the file if the user chooses to, even if the file can't be read."""
+    version = store.write("coding", prompt, expected_version=None)
+    with pytest.raises(VersionConflict) as conflict:
+        store.write("coding", prompt, expected_version="old")
+    assert conflict.value.current == version

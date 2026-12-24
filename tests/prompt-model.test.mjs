@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import {
   UNIVERSAL, addVariant, blockText, compose, editText, fromFile, isIncluded, labelState, moveVariant,
-  relabel, removeVariant, snapToLines, toFile, updateVariant,
+  relabel, removeVariant, repeatedBlocks, snapToLines, toFile, updateVariant,
 } from "../src/prompt_editor/static/prompt-model.js";
 
 const VARIANTS = [
@@ -269,4 +269,12 @@ test("isIncluded dims exactly the text that is left out", () => {
   assert.ok(isIncluded({ labels: [UNIVERSAL], text: "" }, []));
   assert.ok(isIncluded({ labels: ["python", "javascript"], text: "" }, ["javascript"]));
   assert.ok(!isIncluded({ labels: ["python"], text: "" }, ["javascript"]));
+});
+
+test("a block counts as a repeat only if no output uses it", () => {
+  const { blocks } = makePrompt(["Same.", "python"], ["Same.", "javascript"], ["Other.", "ai-research"]);
+  const merged = [compose(blocks, ["python", "javascript"])];
+  const separate = [compose(blocks, ["python"]), compose(blocks, ["javascript"])];
+  assert.deepEqual([...repeatedBlocks(merged)], [1]);
+  assert.deepEqual([...repeatedBlocks(separate)], []);
 });

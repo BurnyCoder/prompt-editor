@@ -61,7 +61,8 @@ class Prompt(StrictModel):
     def check_label_rules(self) -> "Prompt":
         """Check the rules that need the whole prompt. Pydantic turns ValueError into its own error."""
         ids = [variant.id for variant in self.variants]
-        names = [variant.name.casefold() for variant in self.variants]
+        # Compared like toLowerCase in prompt-model.js, so the server accepts every name the page accepts.
+        names = [variant.name.lower() for variant in self.variants]
         if UNIVERSAL in ids + names:
             raise ValueError(f"{UNIVERSAL} is reserved and can't be a variant")
         if repeated := _first_repeated(ids):

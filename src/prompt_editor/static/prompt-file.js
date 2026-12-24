@@ -17,8 +17,10 @@ export function withKey(block) {
   return { ...block, key: nextKey++ };
 }
 
-/** Call the web API. Errors carry the server's message and the status code. */
-async function request(path, options = {}) {
+/** Call the web API for one prompt, or for the list without an id. Errors carry the server's message and
+ *  status code, and after a conflict the version the file has now. */
+async function request(id, options = {}) {
+  const path = id === undefined ? "" : `/${encodeURIComponent(id)}`;
   let response;
   try {
     response = await fetch(`/api/prompts${path}`, { headers: { "Content-Type": "application/json" }, ...options });
@@ -30,7 +32,7 @@ async function request(path, options = {}) {
   if (response.ok) return body;
   // FastAPI reports a rejected request as a list of problems, and the app's own errors as text.
   const detail = Array.isArray(body.detail) ? body.detail.map((problem) => problem.msg).join("; ") : body.detail;
-  throw Object.assign(new Error(detail), { status: response.status });
+  throw Object.assign(new Error(detail), { status: response.status, version: body.version });
 }
 
 export function usePrompts() {
@@ -48,6 +50,8 @@ export function usePrompts() {
   });
   let version = null; // The file version this page last saw. The server refuses saves based on an older one.
   let unsaved = false;
+  let saveProblem = ""; // Why the last save failed.
+  let outsideVersion = null; // After a conflict: the version of the file that was found instead.
   let timer;
   let queue = Promise.resolve(); // Saves run one after another, so each one knows the newest version.
   let undoStack = [];
@@ -100,17 +104,25 @@ export function usePrompts() {
     unsaved = false; // Edits made during the request set it to true again.
     try {
       const body = JSON.stringify({ prompt: toFile(state.prompt), version });
-      ({ version } = await request(`/${state.id}`, { method: "PUT", body }));
-      if (!unsaved) state.status = "Saved";
+      ({ version } = await request(state.id, { method: "PUT", body }));
       const { id, prompt } = state;
       state.list = state.list.map((item) => (item.id === id ? { ...item, name: prompt.name } : item));
-      return !unsaved;
+      if (unsaved) return write();
+      state.status = "Saved";
+      return true;
     } catch (error) {
       unsaved = true;
       state.conflict = error.status === 409;
-      state.status = `Not saved: ${error.message}`;
+      outsideVersion = error.version;
+      saveProblem = error.message;
+      state.status = `Not saved: ${saveProblem}`;
       return false;
     }
+  }
+
+  /** Save before leaving the open prompt. Fails if that isn't possible, so that no edit is lost. */
+  async function saveOrFail() {
+    if (!(await save())) throw new Error(`Your last edits aren't saved yet: ${saveProblem}`);
   }
 
   function accept(file) {
@@ -119,8 +131,19 @@ export function usePrompts() {
     show({ ...prompt, blocks: prompt.blocks.map(withKey) });
   }
 
+  /** Show the file's content in place of the page's. Undo brings the page's version back. */
+  function replaceWith(file) {
+    clearTimeout(timer);
+    undoStack = [...undoStack, state.prompt];
+    redoStack = [];
+    unsaved = false;
+    state.conflict = false;
+    state.status = "Reloaded";
+    accept(file);
+  }
+
   async function refreshList() {
-    state.list = await request("");
+    state.list = await request();
   }
 
   /** Open another prompt. Stays on the current one if that can't be saved, so no edit is lost. */
@@ -130,77 +153,63 @@ export function usePrompts() {
     redoStack = [];
     Object.assign(state, { id, prompt: null, error: "", status: "", undoCount: 0, redoCount: 0 });
     try {
-      const file = await request(`/${id}`);
+      const file = await request(id);
       if (state.id === id) accept(file); // Skip if another prompt was opened in the meantime.
     } catch (error) {
-      if (state.id === id) state.error = error.message;
+      // For a file whose name can't be used, the server finds no prompt, but the list knows the reason.
+      const reason = error.status === 404 && state.list.find((item) => item.id === id)?.error;
+      if (state.id === id) state.error = reason || error.message;
     }
   }
 
   /** Save a new prompt and open it. Without content it starts as one empty Universal block. */
   async function create(name, content = { variants: [], blocks: [{ labels: [UNIVERSAL], text: "" }] }) {
-    if (!(await save())) return;
+    await saveOrFail();
     await refreshList();
     const id = uniqueId(name, state.list.map((item) => item.id), "prompt");
-    await request(`/${id}`, { method: "PUT", body: JSON.stringify({ prompt: { ...content, name }, version: null }) });
+    await request(id, { method: "PUT", body: JSON.stringify({ prompt: { ...content, name }, version: null }) });
     await refreshList();
     await open(id);
   }
 
   /** Move the open prompt to the trash folder and open the first of the others. */
   async function remove() {
-    clearTimeout(timer);
-    await queue;
-    await request(`/${state.id}`, { method: "DELETE" });
-    unsaved = false;
-    state.conflict = false;
+    await saveOrFail(); // The copy in the trash should have the last edits too.
+    await request(state.id, { method: "DELETE" });
     await refreshList();
     if (state.list.length > 0) await open(state.list[0].id);
     else Object.assign(state, { id: null, prompt: null, error: "", status: "" });
   }
 
-  /** After a conflict: take the file's content. Undo brings the page's own version back. */
+  /** After a conflict: take the file's content. */
   async function reload() {
+    const { id } = state;
     try {
-      const file = await request(`/${state.id}`);
-      clearTimeout(timer);
-      undoStack = [...undoStack, state.prompt];
-      redoStack = [];
-      unsaved = false;
-      state.conflict = false;
-      state.status = "Reloaded";
-      accept(file);
+      const file = await request(id);
+      if (state.id === id) replaceWith(file);
     } catch (error) {
       state.status = `Not reloaded: ${error.message}`;
     }
   }
 
-  /** After a conflict: replace the file with what the page shows. */
+  /** After a conflict: replace the file with what the page shows. The server refuses again if the file
+   *  changed once more, so only the version you were told about is replaced. */
   async function overwrite() {
-    try {
-      const file = await request(`/${state.id}`).catch((error) => {
-        if (error.status === 404) return { version: null }; // Deleted outside the app: create it again.
-        throw error;
-      });
-      version = file.version;
-      state.conflict = false;
-      await save();
-    } catch (error) {
-      state.status = `Not saved: ${error.message}`;
-    }
+    version = outsideVersion;
+    state.conflict = false;
+    await save();
   }
 
   /** When you come back to the page, pick up files that changed in the meantime. */
   async function checkOutsideChanges() {
     try {
       await refreshList();
-      if (state.error) await open(state.id);
-      if (!state.prompt || unsaved || state.conflict) return;
-      const { id } = state;
-      const known = version;
-      const file = await request(`/${id}`);
-      const untouched = state.id === id && !unsaved && version === known;
-      if (untouched && file.version !== known) await reload();
+      if (state.id && state.error) await open(state.id);
+      if (!state.prompt || !(await save())) return; // An earlier save may have failed, so try again.
+      const { id, prompt } = state;
+      const file = await request(id);
+      // Every edit makes a new prompt object. A different one means you typed or switched in the meantime.
+      if (state.prompt === prompt && file.version !== version) replaceWith(file);
     } catch {
       // The next save reports the problem, with a way to solve it.
     }
