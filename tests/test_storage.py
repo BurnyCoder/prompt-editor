@@ -123,3 +123,12 @@ def test_conflict_reports_the_current_version(store, prompt):
 def test_included_prompts_can_be_opened(prompt_id):
     """These two files come with the repo, so a mistake in them would greet every new user with an error."""
     assert PromptStore(Path(__file__).parent.parent / "prompts").read(prompt_id)[0].blocks
+
+
+def test_templates_are_stored_in_a_readable_way(store, prompt_data):
+    prompt_data["templates"] = [{"name": "Python web app", "variants": ["python", "web-dev"]}]
+    prompt = Prompt.model_validate(prompt_data)
+    store.write("coding", prompt, expected_version=None)
+    assert store.read("coding")[0] == prompt
+    text = store.path("coding").read_text("utf-8")
+    assert "templates:\n- name: Python web app\n  variants: [python, web-dev]\nblocks:\n" in text

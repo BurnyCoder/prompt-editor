@@ -38,6 +38,13 @@ class Variant(StrictModel):
     group: Name
 
 
+class Template(StrictModel):
+    """A saved choice of variants, for example "Python web app" for Python and Web dev."""
+
+    name: Name
+    variants: list[str]  # Variant ids. An empty list stands for the Universal text only.
+
+
 class Block(StrictModel):
     """A piece of text with its labels.
 
@@ -55,6 +62,7 @@ class Prompt(StrictModel):
 
     name: Name
     variants: list[Variant]
+    templates: list[Template] = []
     blocks: list[Block]
 
     @model_validator(mode="after")
@@ -69,6 +77,14 @@ class Prompt(StrictModel):
             raise ValueError(f"two variants have the id {repeated}")
         if repeated := _first_repeated(names):
             raise ValueError(f"two variants are named {repeated}")
+
+        if repeated := _first_repeated(template.name.lower() for template in self.templates):
+            raise ValueError(f"two templates are named {repeated}")
+        for template in self.templates:
+            if _first_repeated(template.variants):
+                raise ValueError(f"template {template.name} has the same variant twice")
+            if unknown := set(template.variants) - set(ids):
+                raise ValueError(f"template {template.name} has an unknown variant: {', '.join(sorted(unknown))}")
 
         for number, block in enumerate(self.blocks, start=1):
             if not block.labels:

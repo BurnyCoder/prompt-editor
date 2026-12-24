@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  UNIVERSAL, addVariant, blockText, compose, editText, fromFile, isIncluded, labelState, moveVariant,
-  relabel, removeVariant, repeatedBlocks, snapToLines, toFile, updateVariant,
+  UNIVERSAL, addTemplate, addVariant, blockText, compose, editText, fromFile, isIncluded, isTicked, labelState,
+  moveVariant, relabel, removeTemplate, removeVariant, repeatedBlocks, snapToLines, toFile, updateTemplate,
+  updateVariant,
 } from "../src/prompt_editor/static/prompt-model.js";
 
 const VARIANTS = [
@@ -19,6 +20,7 @@ function makePrompt(...rows) {
   return {
     name: "Test",
     variants: structuredClone(VARIANTS),
+    templates: [],
     blocks: rows.map(([text, ...labels]) => ({ pieces: [{ labels, text }] })),
   };
 }
@@ -227,6 +229,7 @@ test("the file format round-trips and matches what the server expects", () => {
   const file = {
     name: "Test",
     variants: VARIANTS,
+    templates: [{ name: "Study", variants: ["python", "ai-research"] }],
     blocks: [
       { labels: [UNIVERSAL], text: "Test it" },
       { labels: ["python"], continues: true, text: " well" },
@@ -277,4 +280,39 @@ test("a block counts as a repeat only if no output uses it", () => {
   const separate = [compose(blocks, ["python"]), compose(blocks, ["javascript"])];
   assert.deepEqual([...repeatedBlocks(merged)], [1]);
   assert.deepEqual([...repeatedBlocks(separate)], []);
+});
+
+test("templates remember ticked variants by name, and can be changed and deleted", () => {
+  const before = makePrompt(["All.", UNIVERSAL]);
+  const saved = addTemplate(before, { name: " Web app ", variants: ["javascript"] });
+  assert.deepEqual(saved.templates, [{ name: "Web app", variants: ["javascript"] }]);
+  assert.deepEqual(before.templates, [], "the input stays unchanged, so undo works");
+
+  // Renaming to the same name in other letters is fine, and the order of the templates stays.
+  const two = addTemplate(saved, { name: "Study", variants: ["ai-research"] });
+  const changed = updateTemplate(two, "Web app", { name: "WEB APP", variants: ["python", "javascript"] });
+  assert.deepEqual(changed.templates.map(({ name }) => name), ["WEB APP", "Study"]);
+  assert.deepEqual(changed.templates[0].variants, ["python", "javascript"]);
+  assert.deepEqual(removeTemplate(changed, "WEB APP").templates.map(({ name }) => name), ["Study"]);
+});
+
+test("template names must be unique and not empty", () => {
+  const prompt = addTemplate(makePrompt(["All.", UNIVERSAL]), { name: "Study", variants: [] });
+  assert.throws(() => addTemplate(prompt, { name: "  ", variants: [] }), /needs a name/);
+  assert.throws(() => addTemplate(prompt, { name: "STUDY ", variants: [] }), /already a template named STUDY/);
+  const two = addTemplate(prompt, { name: "Other", variants: [] });
+  assert.throws(() => updateTemplate(two, "Other", { name: "study", variants: [] }), /already a template/);
+});
+
+test("deleting a variant takes it out of the templates, and renaming it changes nothing", () => {
+  const prompt = addTemplate(makePrompt(["All.", UNIVERSAL]), { name: "Study", variants: ["python", "ai-research"] });
+  assert.deepEqual(removeVariant(prompt, "python").prompt.templates, [{ name: "Study", variants: ["ai-research"] }]);
+  assert.deepEqual(updateVariant(prompt, "python", { name: "Py", group: "G" }).templates, prompt.templates);
+});
+
+test("a template is in use when exactly its variants are ticked, in any order", () => {
+  const template = { name: "Study", variants: ["python", "ai-research"] };
+  assert.ok(isTicked(template, ["ai-research", "python"]));
+  assert.ok(!isTicked(template, ["python"]));
+  assert.ok(!isTicked(template, ["python", "ai-research", "javascript"]));
 });
