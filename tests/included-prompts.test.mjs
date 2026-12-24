@@ -36,7 +36,7 @@ for (const prompt of files.map(fromFile)) {
       assert.doesNotMatch(output(...ticked), /^## .*\s*(?=\n## |$(?![\s\S]))/m, `${ticked}`);
       for (const block of prompt.blocks.filter((block) => blockText(block).startsWith("## "))) {
         // Without the heading "Paper", its one general line continues the section about writing style above it.
-        if (blockText(block).startsWith("## Paper") && !ticked.includes("ai-research")) continue;
+        if (blockText(block).startsWith("## Paper") && !output(...ticked).includes("## Paper\n")) continue;
         assert.match(compose([block], ticked).text, /^(## |$(?![\s\S]))/, `${ticked}`);
       }
     }
@@ -152,6 +152,24 @@ for (const prompt of files.map(fromFile)) {
     }
   });
 
+  test(`${prompt.name}: whole projects and math get a paper, without the words for AI papers`, () => {
+    const paper = (id) => output(id).split("\n\n## Paper\n")[1]?.split("\n\n## ")[0];
+    const projects = ["ai-research", "ai-engineering", "game-dev", "web-dev"];
+    assert.deepEqual(ids.filter(paper), ids.filter((id) => id === "math" || projects.includes(id)));
+    for (const id of ids.filter(paper)) {
+      const ai = id.startsWith("ai-");
+      assert.ok(paper(id).includes(ai ? "a good ML/AI paper posted to arXiv and NeurIPS, when" : "a good paper posted to arXiv, when"), id);
+      for (const line of ["Include an abstract,", "State novelty.", "Include both positive and negative results.", "Add today's date."]) assert.ok(paper(id).includes(line), `${id}: ${line}`);
+      assert.ok(output(id).includes("Write paper.pdf and summary.md into the reports folder."), id);
+      if (!ai) assert.doesNotMatch(output(id), /NeurIPS|ML\/AI|AI\/ML|ablation|eval scores/, id);
+    }
+    for (const id of projects) {
+      assert.match(paper(id), /Add a table showcasing (?:eval )?scores for new method\(s\), baseline\(s\)/, id);
+      assert.match(output(id), /Explain the whole paper in an image diagram for a (?:NeurIPS )?conference poster\./, id);
+      assert.match(output(id), /Red team yourself, adversarially review yourself\. (?:Like a NeurIPS reviewer\. )?Review the paper, code/, id);
+    }
+  });
+
   test(`${prompt.name}: each coding agent has its own section at the end, and only its own`, () => {
     const section = (name) => [
       `## ${name}`,
@@ -185,7 +203,6 @@ test("Coding: lines that only make sense with other words have a general version
   assert.deepEqual(having("When you're training something for longer"), ["ai-research", "ai-engineering"]);
   assert.deepEqual(having("When a test, build or download takes long"), noTraining);
   assert.deepEqual(having("If you use a paid server"), ["game-dev", "web-dev"]);
-  assert.deepEqual(having("Explain the whole project in an image diagram."), ["ai-engineering", "game-dev", "web-dev"]);
   assert.deepEqual(having("Handle the loading, empty and error state"), ["javascript", "web-dev"]);
   assert.equal(having("Test edge cases of the code too").length, variants.length);
   assert.equal(having("When you look for the cause of a problem, change one thing at a time.").length, variants.length);
