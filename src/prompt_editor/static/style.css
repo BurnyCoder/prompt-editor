@@ -1,9 +1,9 @@
 /* Layout and colours. Each variant has a hue, set as --hue on its chip and as a background on its text.
-   light-dark() picks a value for the system's theme:
+   The page is dark unless "Light mode" is ticked. light-dark() picks a value to match color-scheme:
    https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --page: light-dark(#eef1f4, #14181d);
   --panel: light-dark(#ffffff, #1c2127);
   --line: light-dark(#cdd5dc, #38414b);
@@ -14,13 +14,11 @@
   --danger: light-dark(#a3262a, #ff9c97);
   --warning: light-dark(#fff1cf, #40351a);
   /* Lightness and chroma shared by all label colours. oklch keeps them equally strong in every hue. */
-  --tint: 0.9 0.085;
-  --highlight: 0.93 0.06; /* softer, because it lies behind long stretches of text */
+  --tint: 0.4 0.085;
+  --highlight: 0.35 0.06; /* softer, because it lies behind long stretches of text */
   --mono: Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --tint: 0.4 0.085; --highlight: 0.35 0.06; }
-}
+:root.light { color-scheme: light; --tint: 0.9 0.085; --highlight: 0.93 0.06; }
 
 /* No ligatures: some fonts would show -> as an arrow, but a prompt must look exactly as it is. */
 * { box-sizing: border-box; font-variant-ligatures: none; }
@@ -53,6 +51,8 @@ main { overflow-y: auto; padding: 1rem 1.25rem 0; display: flex; flex-direction:
 .prompt-list ul { list-style: none; margin: 0.75rem 0; padding: 0; }
 .prompt-list li button { width: 100%; border-color: transparent; text-align: left; overflow-wrap: anywhere; }
 .prompt-list li button[aria-current="true"] { background: var(--page); font-weight: 600; }
+
+.theme { display: block; margin-top: 1rem; color: var(--quiet); font-size: 0.85rem; }
 
 .prompt-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .prompt-header .prompt-name { flex: 1 1 10rem; min-width: 0; font-size: 1.25rem; font-weight: 600; background: none; border-color: transparent; padding-left: 0; }
@@ -91,10 +91,10 @@ label.chip { cursor: pointer; }
 .coloured-text .dimmed { opacity: 0.5; }
 .layers textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; overflow: hidden; background: none; color: transparent; caret-color: var(--text); outline: none; }
 .layers textarea::placeholder { color: var(--quiet); }
-.layers textarea::selection { background: light-dark(rgb(34 87 122 / 0.3), rgb(143 199 232 / 0.35)); color: transparent; }
+/* Only .kept-selection shows the selection. The browser's own on top of it would make the text hard to read. */
+.layers textarea::selection { background: transparent; color: transparent; }
 .kept-selection { position: absolute; inset: 0; color: transparent; pointer-events: none; }
-.kept-selection mark { background: light-dark(rgb(34 87 122 / 0.3), rgb(143 199 232 / 0.35)); color: transparent; }
-.layers textarea:focus + .kept-selection { visibility: hidden; } /* The browser shows its own selection. */
+.kept-selection mark { background: light-dark(rgb(34 87 122 / 0.3), rgb(143 199 232 / 0.3)); color: transparent; }
 
 .block-labels { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; width: 100%; padding: 0.3rem 0.9rem 0.5rem; border: 0; background: none; text-align: left; }
 .block-labels .chip { padding: 0 0.5rem; font-size: 0.8rem; }

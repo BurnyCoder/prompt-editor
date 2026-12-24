@@ -24,6 +24,7 @@ function setup() {
   const view = reactive({
     tickedIds: [],
     mode: memory.read("mode", "merged"), // or "separate"
+    light: memory.read("light", false), // dark is the default
     onlyIncluded: false,
     activeKey: null, // the block the label bar belongs to
     selection: [0, 0], // selected text in that block
@@ -76,6 +77,10 @@ function setup() {
   }
 
   watch(() => view.mode, (mode) => memory.write("mode", mode));
+  watch(() => view.light, (light) => {
+    memory.write("light", light);
+    document.documentElement.classList.toggle("light", light); // style.css has the colours.
+  }, { immediate: true });
   watch(() => view.tickedIds, (ids) => state.prompt && memory.write(`ticked:${state.id}`, ids));
   watch(() => state.id, (id) => {
     view.tickedIds = memory.read(`ticked:${id}`, []);

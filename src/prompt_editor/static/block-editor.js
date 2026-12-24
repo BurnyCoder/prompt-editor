@@ -40,8 +40,8 @@ export const BlockEditor = {
     },
   },
   // The text box itself is see-through. The layer behind it draws the same text with colours, and also
-  // gives the box its height. A third layer keeps showing the selection after the focus moved to the label
-  // bar, where browsers hide it. The layers must stay on one line here, or their spaces would shift the text.
+  // gives the box its height. A third layer shows the selection, also after the focus moved to the label
+  // bar, where browsers would hide it. The layers must stay on one line here, or their spaces would shift the text.
   template: `
     <article class="block" :class="{ active, excluded: !included }">
       <div class="block-tools">
