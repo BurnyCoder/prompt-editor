@@ -45,6 +45,30 @@ for (const prompt of files.map(fromFile)) {
     for (const block of prompt.blocks) assert.notEqual(blockText(block).trim(), "");
   });
 
+  test(`${prompt.name}: no combination repeats a sentence or leaves a gap where words are left out`, () => {
+    for (const ticked of combinations) {
+      const text = output(...ticked);
+      // A space before a comma is only a gap after a plain word. After links and paths the original has some.
+      assert.doesNotMatch(text, /\S {2,}\S|\s[a-z]+ [,.;:](?!\w)|, ?[,.]|\( |\band (?:and|etc)\b/, `${ticked}`);
+      for (const section of text.split(/^(?=## )/m)) {
+        // The run order of AI research repeats some steps on purpose, once per round of training.
+        if (section.startsWith("## Order of work") && ticked.includes("ai-research")) continue;
+        const lines = section.split("\n").filter((line) => line.trim() !== "");
+        assert.equal(new Set(lines).size, lines.length, `${ticked}: a line appears twice in ${lines[0]}`);
+      }
+    }
+  });
+
+  test(`${prompt.name}: AI research keeps the specialised wording, and other setups get the general one`, () => {
+    const original = "literature review of papers, GitHub repos, Hugging Face, Kaggle, guides, forums";
+    const general = "literature review of papers, GitHub repos, guides, forums";
+    for (const ticked of combinations) {
+      const special = ticked.includes("ai-research") || ticked.includes("ai-engineering");
+      assert.ok(output(...ticked).includes(special ? original : general), `${ticked}`);
+      assert.ok(!output(...ticked).includes(special ? general : original), `${ticked}`);
+    }
+  });
+
   test(`${prompt.name}: uv is only for Python setups, and React only for JavaScript and web`, () => {
     const having = (phrase) => ids.filter((id) => output(id).includes(phrase));
     assert.deepEqual(having("Use uv."), ["python", "ai-research", "ai-engineering", "python-scripting"]);
