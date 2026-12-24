@@ -2,11 +2,11 @@
 
 If you use AI tools, you probably keep prompts that are almost the same. A Python prompt and a JavaScript prompt both say "write simple code", but only one says "use uv" and only the other says "use React". With separate copies, every change to the common part has to be made several times.
 
-This app keeps them as one prompt. You label its text: **Universal** for text that always applies, or one or more **variants** such as Python or Web dev. Then you tick the variants you need and copy the finished prompt.
+This app keeps them as one prompt. You label its text: **Universal** for text that always applies, or one or more **variants** such as Python or Web dev. Then you tick the variants you need and copy the finished prompt. Combinations you use often can be saved as templates.
 
 It runs on your own computer. Each prompt is a readable text file in a folder you choose, and nothing is sent anywhere.
 
-![The editor: variant checkboxes at the top, labelled text in the middle, the finished prompt on the right](docs/screenshot.jpg)
+![The editor: templates and variant checkboxes at the top, labelled text in the middle, the finished prompt on the right](docs/screenshot.jpg)
 
 ## Start
 
@@ -26,6 +26,9 @@ The page opens at http://127.0.0.1:8765. Stop the app with Ctrl+C in the termina
 |---|---|
 | Get a prompt | Tick variants on top, then **Copy** on the right |
 | Get one prompt per variant | Switch the output from **Merged** to **Separate** |
+| Save what's ticked | **+ Save ticked as template**, then give it a name |
+| Tick a saved combination again | Click the template |
+| Rename, update or delete a template | ✎ on the template |
 | Label part of a text | Select it, then tick a label in the bar at the bottom, or type a new one |
 | Label a whole block | Click the labels under it |
 | Add your own variant | **+ Add** next to a group. It can start with the same text as an existing variant |
@@ -42,7 +45,7 @@ Changes are saved as you type.
 - Every text has at least one label. The last one can't be removed, only replaced.
 - Universal text is always included, so Universal can't be combined with other labels.
 - Text can have several labels. If more than one of them is ticked, the text still appears only once.
-- Labels and variant names can't be duplicated within a prompt.
+- Labels, variant names and template names can't be duplicated within a prompt.
 - If two blocks with the same text end up in the same output, the second is left out and marked as a repeat.
 
 For example, with "Use uv." labelled Python and AI research:
