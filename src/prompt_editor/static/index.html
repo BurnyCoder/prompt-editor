@@ -53,6 +53,14 @@
           </div>
 
           <section class="variants" aria-label="Variants">
+            <fieldset v-if="variants.length > 0" class="templates">
+              <legend>Templates</legend>
+              <span v-for="template in state.prompt.templates" :key="template.name" class="chip template" :class="{ used: isTicked(template, ticked) }">
+                <button type="button" class="use" :title="'Tick ' + describe(template.variants)" :aria-pressed="isTicked(template, ticked)" @click="useTemplate(template)">{{ template.name }}</button>
+                <button type="button" :title="'Change ' + template.name" :aria-label="'Change template ' + template.name" @click="editTemplate(template)">✎</button>
+              </span>
+              <button type="button" class="add" @click="newTemplate">+ Save ticked as template</button>
+            </fieldset>
             <fieldset v-for="group in groups" :key="group.name">
               <legend>{{ group.name }}</legend>
               <span v-for="variant in group.members" :key="variant.id" class="chip" :class="{ off: !view.tickedIds.includes(variant.id) }" :style="{ '--hue': looks[variant.id].hue }">
@@ -139,6 +147,15 @@
               <button type="button" class="danger" @click="deleteVariant(dialog.id)">Delete…</button>
             </div>
           </template>
+          <template v-else-if="dialog.kind === 'template'">
+            <h2>{{ dialog.id ? "Change template" : "Save as template" }}</h2>
+            <label>Name<input v-model="dialog.name" autofocus /></label>
+            <p>Ticks: {{ describe(dialog.variants) }}</p>
+            <template v-if="dialog.id">
+              <label v-if="!isTicked(dialog, ticked)" class="check"><input v-model="dialog.useTicked" type="checkbox" />Use what's ticked now instead: {{ describe(ticked) }}</label>
+              <div class="buttons"><button type="button" class="danger" @click="deleteTemplate(dialog.id)">Delete</button></div>
+            </template>
+          </template>
           <template v-else>
             <h2>{{ dialog.title }}</h2>
             <p>{{ dialog.message }}</p>
@@ -146,7 +163,7 @@
           <p v-if="dialog.error" class="error" role="alert">{{ dialog.error }}</p>
           <div class="buttons end">
             <button type="button" @click="dialogBox.close()">Cancel</button>
-            <button type="submit" :disabled="dialog.busy" :class="dialog.kind === 'confirm' ? 'danger' : 'primary'">{{ dialog.kind === "confirm" ? dialog.button : dialog.id ? "Save" : "Add" }}</button>
+            <button type="submit" :disabled="dialog.busy" :class="dialog.kind === 'confirm' ? 'danger' : 'primary'">{{ dialog.button }}</button>
           </div>
         </form>
       </dialog>

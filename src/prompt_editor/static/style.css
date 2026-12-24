@@ -70,6 +70,10 @@ main { overflow-y: auto; padding: 1rem 1.25rem 0; display: flex; flex-direction:
 .chip label { display: inline-flex; align-items: center; cursor: pointer; }
 .chip button { margin: 0 -0.35rem 0 0.3rem; padding: 0 0.3rem; border: 0; background: none; color: var(--quiet); }
 label.chip { cursor: pointer; }
+.templates { flex-basis: 100%; }
+.chip.template { background: none; border-color: var(--line); }
+.chip.template.used { border-color: var(--accent); background: var(--panel); }
+.chip button.use { margin: 0; padding: 0; color: inherit; }
 .filter { font-size: 0.9rem; }
 
 /* Blocks */
@@ -115,6 +119,7 @@ dialog { width: min(26rem, 92vw); padding: 1.25rem; border: 1px solid var(--line
 dialog::backdrop { background: rgb(0 0 0 / 0.4); }
 dialog form { display: grid; gap: 0.8rem; }
 dialog label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+dialog label.check { display: block; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .buttons.end { justify-content: flex-end; }
 .error { color: var(--danger); font-size: 0.9rem; }
