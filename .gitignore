@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+*.egg-info
+.venv/
+.pytest_cache/
+
+# Local settings and logs
+.env
+logs/
+
+# Your own prompts stay private: only the starter prompt is published.
+# To publish another one, add a line like the last one with its file name.
+prompts/*
+!prompts/coding.yaml

@@ -1,0 +1,29 @@
+[project]
+name = "prompt-editor"
+version = "0.1.0"
+description = "A local editor for prompts whose text is labelled, so ticking variants gives you the right prompt."
+readme = "README.md"
+# 3.13 is the first version with os.path.isreserved, used in storage.py.
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.4",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.5",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+prompt-editor = "prompt_editor.app:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.2",
+    "pytest>=9.2.0",
+]
