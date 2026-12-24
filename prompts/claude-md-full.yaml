@@ -810,7 +810,7 @@ blocks:
   text: "UI\n\nMake sure everything is updated and up to date according to the codebase and what you did. "
 - labels: [ai-research]
   continues: true
-  text: "\n\nAfter that, double-check and fact-check all claims in README.md, docs, AGENTS.md, results, code, experiment reports, experiment files, paper, Hugging Face card, visuals, UI, etc., and fix them; make sure there are no factual errors or hallucinations. "
+  text: "\n\nDouble-check and fact-check all claims in README.md, docs, AGENTS.md, results, code, experiment reports, experiment files, paper, Hugging Face card, visuals, UI, etc., and fix them; make sure there are no factual errors or hallucinations. "
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: |2-
