@@ -69,7 +69,7 @@ blocks:
 - labels: [ai-research]
   continues: true
   text: ' and role models'
-- labels: [ai-research, ai-engineering, math]
+- labels: [ai-research, ai-engineering, math, game-dev, web-dev]
   continues: true
   text: "\n\nUse scientific rigor. "
 - labels: [universal]
@@ -81,7 +81,7 @@ blocks:
 - labels: [universal]
   continues: true
   text: "standards. \n\nHave "
-- labels: [ai-research, ai-engineering, math]
+- labels: [ai-research, ai-engineering, math, game-dev, web-dev]
   continues: true
   text: 'scientific '
 - labels: [universal]
@@ -93,10 +93,6 @@ blocks:
 
 
     Do a scientific method loop: define domain -> define question in the domain -> gather existing information, data, models related to it -> formulate a hypothesis based on it -> gather more empirical data by experiments to test the hypothesis -> analyze, interpret data, draw conclusions -> refine hypothesis according to that -> test with experiment -> refine with theory -> test -> refine ->...
-- labels: [ai-research, ai-engineering, math]
-  continues: true
-  text: |2-
-
 
     Optimize for predictive power and explanatory power. Good models/theories are more falsifiable (give more testable predictions by observation or experiment), offer more details of causal relations, offer more details about what should be expected to be seen and not seen, depend less on authorities and more on observations, make fewer assumptions, can be used to compress encoded observations into fewer bits, are hard to vary where all details play a functional role, are more mathy.
 - labels: [ai-research]
@@ -139,7 +135,7 @@ blocks:
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: "\n\nStatistically significant positive results are good. Have error bars and confidence intervals. Also report negative results.\n\nMake experiments reliable and not noisy.\n\nDon't cherry-pick. Don't p-hack. \n\nTrack pre/post-hoc analysis. \n\nCheck for potential confounders. \n\nMake it reproducible. \n\nRed team yourself, adversarially review yourself."
-- labels: [ai-research]
+- labels: [ai-research, ai-engineering]
   continues: true
   text: ' Like a NeurIPS reviewer.'
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
@@ -230,24 +226,30 @@ blocks:
 - labels: [universal]
   continues: true
   text: 'etc. are made up of components that already exist '
-- labels: [ai-research, ai-engineering, math]
+- labels: [ai-research, ai-engineering, math, game-dev]
   continues: true
   text: 'in papers as math and as code '
 - labels: [universal]
   continues: true
   text: 'in GitHub repos, libraries, guides, etc., then double-check if it actually corresponds to the code '
-- labels: [ai-research, ai-engineering, math]
+- labels: [ai-research, ai-engineering, math, game-dev]
   continues: true
   text: 'and math '
 - labels: [universal]
   continues: true
-  text: 'behind them. Make sure it''s used as it is there. '
-- labels: [ai-research, ai-engineering, math]
+  text: behind them. Make sure it's used as it is there. Read the code
+- labels: [ai-research, ai-engineering, math, game-dev]
   continues: true
-  text: Read the code and math in the paper and other files in the repo and double-check it against the original code and math.
+  text: ' and math in the paper'
 - labels: [universal]
   continues: true
-  text: " \n\nMake sure the whole thing looks coherent when it comes to technical validity; make sure the architecture is coherent. \n\nMake sure the libraries are used correctly and not misused. "
+  text: ' and other files in the repo and double-check it against the original code'
+- labels: [ai-research, ai-engineering, math, game-dev]
+  continues: true
+  text: ' and math'
+- labels: [universal]
+  continues: true
+  text: ". \n\nMake sure the whole thing looks coherent when it comes to technical validity; make sure the architecture is coherent. \n\nMake sure the libraries are used correctly and not misused. "
 - labels: [ai-research, ai-engineering, math, game-dev]
   continues: true
   text: |2-
@@ -272,7 +274,7 @@ blocks:
   text: "\n\nYou can install and import libraries, packages, etc., or clone GitHub repos and have them as subrepos in this repo if needed. "
 - labels: [universal]
   text: "## Claims, evidence and writing style\n\nHave rigorous empirical evidence for your claims. Make sure the claims are grounded in empirical evidence, or in valid logical inferences, "
-- labels: [ai-research, ai-engineering, math]
+- labels: [ai-research, ai-engineering, math, game-dev]
   continues: true
   text: 'or in mathematical proofs, '
 - labels: [universal]
@@ -294,10 +296,7 @@ blocks:
   text: |2-
 
 
-    Specify whether your evidence is: correlation, causal tests,
-- labels: [ai-research, ai-engineering]
-  continues: true
-  text: ' ablation,'
+    Specify whether your evidence is: correlation, causal tests, ablation,
 - labels: [ai-research]
   continues: true
   text: ' steering, counterfactual causal tests, simulation of the mechanism,'
@@ -307,7 +306,7 @@ blocks:
 - labels: [universal]
   continues: true
   text: "\n\nBe as honest, concrete, explicit, truthful, scientific, etc. about the "
-- labels: [ai-research, ai-engineering, math]
+- labels: [ai-research, ai-engineering, math, game-dev, web-dev]
   continues: true
   text: 'scientific '
 - labels: [universal]
@@ -429,19 +428,29 @@ blocks:
   text: 'Visualize eval scores. Visualize loss graphs. Visualize reward graphs. '
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: "Visualize more things that can be visualized.\n\nDon't do graph crimes. \n\nMake an interactive, colorful, detailed, explained UI"
-- labels: [ai-research, ai-engineering]
+  text: "Visualize more things that can be visualized.\n\nDon't do graph crimes. \n\nMake an interactive, colorful, detailed, explained UI with visualizations and graphs"
+- labels: [ai-research, ai-engineering, game-dev]
   continues: true
-  text: ' with visualizations and graphs. Deploy it to GitHub Pages'
+  text: . Deploy it to GitHub Pages
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: ". \n\nVisualize the method. Visualize the positive or/and negative results. "
+  text: ". \n\nVisualize the method. Visualize the positive or/and negative results. \n\nAdd a real-time"
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' accuracy'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' metrics dashboard'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' that I can see during training so that I can monitor the training run as well'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: .
 - labels: [ai-research, ai-engineering]
   continues: true
   text: |2-
-
-
-    Add a real-time accuracy metrics dashboard that I can see during training so that I can monitor the training run as well. Show realtime prompts and outputs as its training or evaluating in the realtime dashboard.
+     Show realtime prompts and outputs as its training or evaluating in the realtime dashboard.
 
     If you make UI with model inference, also show logs in the UI (weight loading progress log etc.).
 - labels: [python, ai-research, ai-engineering, game-dev, web-dev]
@@ -620,39 +629,36 @@ blocks:
   text: 'scientific '
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: 'fields used when possible. Write it into '
+  text: "fields used when possible. Write it into reports/literature-review.md and reports/state-of-the-art-review.md and reports/standardized-methods-review.md. \n\nAfter that, write down a preregistration in the reports/preregistration.md with hypotheses, primary metric, analysis plan, falsification criteria, etc., and push it to GitHub before any results exist, with a detailed README.md. "
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: |2-
+
+
+    Write a run matrix of planned training runs, inference runs, evaluations, etc., and how they exactly differ in reports/runs.md and README.md. With details such as model, architecture, training setup, data, evaluation, etc. Mention in there: What's the status and progress? What is done, what are you doing now, what is the current state of things, what is not done yet, what is planned? How many of the runs are done and how many are left? How long will it take? How long will you wait now? List what experiments are being run and what models were trained before, and now, and what is planned, and how they differ. How much do the runs cost? How much do the runs use GPU (usage and VRAM), CPU, and system RAM? How do the current and planned runs differ from already completed runs? Also report this periodically in chat.
 - labels: [ai-research]
   continues: true
-  text: 'reports/literature-review.md and '
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
-  continues: true
-  text: reports/state-of-the-art-review.md
-- labels: [ai-research]
-  continues: true
-  text: ' and reports/standardized-methods-review.md'
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
-  continues: true
-  text: '. '
-- labels: [ai-research]
-  continues: true
-  text: "\n\nAfter that, write down a preregistration in the reports/preregistration.md with hypotheses, primary metric, analysis plan, falsification criteria, etc., and push it to GitHub before any results exist, with a detailed README.md. \n\nWrite a run matrix of planned training runs, inference runs, evaluations, etc., and how they exactly differ in reports/runs.md and README.md. With details such as model, architecture, training setup, data, evaluation, etc. Mention in there: What's the status and progress? What is done, what are you doing now, what is the current state of things, what is not done yet, what is planned? How many of the runs are done and how many are left? How long will it take? How long will you wait now? List what experiments are being run and what models were trained before, and now, and what is planned, and how they differ. How much do the runs cost? How much do the runs use GPU (usage and VRAM), CPU, and system RAM? How do the current and planned runs differ from already completed runs? Also report this periodically in chat.\n\nAfter that, do review process, consisting of:"
+  text: |2-
+
+
+    After that, do review process, consisting of:
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: |2-
 
     After that, red team yourself, adversarially review yourself.
-- labels: [ai-research]
+- labels: [ai-research, ai-engineering]
   continues: true
   text: ' Like a NeurIPS reviewer.'
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: ' Review what you wrote'
-- labels: [ai-research, ai-engineering]
+  text: ' Review what you wrote, the'
+- labels: [ai-research, ai-engineering, game-dev]
   continues: true
-  text: ', the math, experiments'
+  text: ' math,'
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: '. Write reviews to the reports/reviews folder. '
+  text: ' experiments. Write reviews to the reports/reviews folder. '
 - labels: [ai-research]
   continues: true
   text: |2-
@@ -661,19 +667,7 @@ blocks:
     After that, fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible.
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: "\nAfter that, double-check and fact-check all claims in "
-- labels: [ai-research]
-  continues: true
-  text: 'literature review, '
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
-  continues: true
-  text: 'state of the art review, '
-- labels: [ai-research]
-  continues: true
-  text: 'preregistration, '
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
-  continues: true
-  text: 'etc., and fix them; make sure there are no factual errors or hallucinations. '
+  text: "\nAfter that, double-check and fact-check all claims in literature review, state of the art review, preregistration, etc., and fix them; make sure there are no factual errors or hallucinations. "
 - labels: [ai-research]
   continues: true
   text: |2-
@@ -706,7 +700,7 @@ blocks:
 - labels: [universal]
   continues: true
   text: "\n\nAfter that, do review process, consisting of:\nAfter that, red team yourself, adversarially review yourself. "
-- labels: [ai-research]
+- labels: [ai-research, ai-engineering]
   continues: true
   text: 'Like a NeurIPS reviewer. '
 - labels: [universal]
@@ -835,13 +829,112 @@ blocks:
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: running testing that's very long, write all code needed and push it to GitHub.
-- labels: [ai-research]
+- labels: [ai-research, ai-engineering]
   continues: true
-  text: "\n\nBefore you start inferencing and training a model, and running testing that's very long, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nFirst, train or/and run and evaluate the first main method's models.\nThen run or/and train and evaluate some baselines and controls that take under an hour in total.\nThen train or/and run and evaluate more first main method's models (if there are some).\nThen run or/and train and evaluate baselines and controls that sorted by how long they take.\nThen train or/and run ablations.\nThen train or/and run hyperparameter/seed sensitivity analysis.\nThen train or/and run more models from alternative methods with baselines, controls, ablations, sensitivity analysis (if there are some).\n\nIn more detail:\n\nFirst, train and evaluate single seed one main method's model. Don't run baselines and controls yet. Then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc. \n\nAfter you train each model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter you evaluate each model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc.\n\nAfter that, do review process, consisting of:\nFirst, red team yourself, adversarially review yourself. Like a NeurIPS reviewer. Review the paper, code, math, experiments. Write reviews to the reports/reviews folder. \nDouble-check if the results are scientifically sound and accurate using scientific rigor. Make sure nothing, no substantial error in methodology, invalidates the scientific findings. \nAfter that, fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible.\nAfter that, agent that wrote code, math, paper etc. might have reward hacked, so make sure there is no reward hacking.\nAfter that, make sure the code actually implements what it should, and if it reuses existing methods, make sure it implements them as closely as possible to standard implementations in codebases on the internet.\nAfter that, make sure the math actually defines what it should, and if it reuses existing methods, make sure it defines them as closely as possible to standard definitions in papers on the internet. \nAfter that, make sure there is no data leakage, that there are good baselines, controls, confounder analysis, error bars, proper generalization evals, ablations, controlling sensitivity to seed/hyperparams, having big enough samples, good statistical significance, confidence intervals, that there's no p-hacking, no graph crimes, that it's reproducible. \nAfter that, make sure that the evaluation of the hypotheses is correct. \nAfter that, double-check and fact-check all claims in README.md, docs, AGENTS.md, results, code, experiment reports, experiment files, paper, Hugging Face card, visuals, UI, etc., and fix them; make sure there are no factual errors or hallucinations. \nAfter that, double-check that everything possible has a citation with a link to the source on the web and/or in local results.\nIgnore previous audits, do an independent audit.\nMake you sure to not remove any important information and visualizations in the audit.\n\nAfter that, run or train and evaluate some single seed main method's simple control(s) and baseline(s), that take under an hour in total, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, train and evaluate two or more single seed main method models (if there are more). Don't run baselines and controls yet. Then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc. for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, run or train and evaluate single seed main method's controls and baselines, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, run or train and evaluate main method's single seed ablations, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, train main method's models by hyperparameter, seed, etc. sweeps for testing sensitivity, and push it all to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, train and evaluate one single seed alternative method's model. Don't run baselines and controls yet. Then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc. \n\nAfter that, do the same review process like you did before.\n\nAfter that, run or train and evaluate some single seed alternative method's simple control(s) and baseline(s), that take under an hour in total, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, train and evaluate two or more single seed alternative method models (if there are more). Don't run baselines and controls yet. Then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc. for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, run or train and evaluate single seed alternative method's controls and baselines, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, run or train and evaluate single seed alternative method's ablations, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, train alternative method's models by hyperparameter, seed, etc. sweeps for testing sensitivity, and push it all to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, train and evaluate more models from more methods with baselines, controls, ablations, sensitivity, etc., then push it all to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter that, do the same review process like you did before.\n\nBefore you start training a model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter you train each model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter you evaluate each model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc."
+  text: "\n\nBefore you start inferencing and training a model, and running testing that's very long, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. "
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: |2-
 
+
+    First,
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' train or/and'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' run and evaluate the first main method'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: '''s models'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |-
+    .
+    Then run
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' or/and train'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' and evaluate some baselines and controls that take under an hour in total.'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: |2-
+
+    Then train or/and run and evaluate more first main method's models (if there are some).
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+
+    Then run
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' or/and train'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+     and evaluate baselines and controls that sorted by how long they take.
+    Then
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' train or/and'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+     run ablations.
+    Then
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' train or/and'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' run'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' hyperparameter/seed'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+     sensitivity analysis.
+    Then
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' train or/and'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' run more'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' models from'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' alternative methods with baselines, controls, ablations, sensitivity analysis (if there are some).'
+- labels: [ai-research]
+  continues: true
+  text: "\n\nIn more detail:\n\nFirst, train and evaluate single seed one main method's model. Don't run baselines and controls yet. Then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc. \n\nAfter you train each model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter you evaluate each model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc.\n\nAfter that, do review process, consisting of:\nFirst, red team yourself, adversarially review yourself. Like a NeurIPS reviewer. Review the paper, code, math, experiments. Write reviews to the reports/reviews folder. \nDouble-check if the results are scientifically sound and accurate using scientific rigor. Make sure nothing, no substantial error in methodology, invalidates the scientific findings. \nAfter that, fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible.\nAfter that, agent that wrote code, math, paper etc. might have reward hacked, so make sure there is no reward hacking.\nAfter that, make sure the code actually implements what it should, and if it reuses existing methods, make sure it implements them as closely as possible to standard implementations in codebases on the internet.\nAfter that, make sure the math actually defines what it should, and if it reuses existing methods, make sure it defines them as closely as possible to standard definitions in papers on the internet. \nAfter that, make sure there is no data leakage, that there are good baselines, controls, confounder analysis, error bars, proper generalization evals, ablations, controlling sensitivity to seed/hyperparams, having big enough samples, good statistical significance, confidence intervals, that there's no p-hacking, no graph crimes, that it's reproducible. \nAfter that, make sure that the evaluation of the hypotheses is correct. \nAfter that, double-check and fact-check all claims in README.md, docs, AGENTS.md, results, code, experiment reports, experiment files, paper, Hugging Face card, visuals, UI, etc., and fix them; make sure there are no factual errors or hallucinations. \nAfter that, double-check that everything possible has a citation with a link to the source on the web and/or in local results.\nIgnore previous audits, do an independent audit.\nMake you sure to not remove any important information and visualizations in the audit.\n\nAfter that, run or train and evaluate some single seed main method's simple control(s) and baseline(s), that take under an hour in total, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, train and evaluate two or more single seed main method models (if there are more). Don't run baselines and controls yet. Then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc. for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, run or train and evaluate single seed main method's controls and baselines, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, run or train and evaluate main method's single seed ablations, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, train main method's models by hyperparameter, seed, etc. sweeps for testing sensitivity, and push it all to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, train and evaluate one single seed alternative method's model. Don't run baselines and controls yet. Then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc. \n\nAfter that, do the same review process like you did before.\n\nAfter that, run or train and evaluate some single seed alternative method's simple control(s) and baseline(s), that take under an hour in total, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, train and evaluate two or more single seed alternative method models (if there are more). Don't run baselines and controls yet. Then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc. for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, run or train and evaluate single seed alternative method's controls and baselines, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, run or train and evaluate single seed alternative method's ablations, sorted by how long they take, then push it all to GitHub and Hugging Face with the paper, results, reports, an updated detailed README.md, website, etc for each model.\n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, train alternative method's models by hyperparameter, seed, etc. sweeps for testing sensitivity, and push it all to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter that, do the same review process like you did before.\n\nAfter that, if needed, train and evaluate more models from more methods with baselines, controls, ablations, sensitivity, etc., then push it all to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. \n\nAfter that, do the same review process like you did before.\n\nBefore you start training a model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. "
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: "\n\nAfter you train each model, push everything to GitHub and Hugging Face with the updated detailed paper, results, reports, detailed README.md, website, etc. "
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+
+
+    After you evaluate
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' each model'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ', push everything to GitHub'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' and Hugging Face'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+     with the updated detailed paper, results, reports, detailed README.md, website, etc.
 
     Write raw results into the results folder.
 - labels: [ai-research, ai-engineering, math, game-dev, web-dev]
@@ -850,45 +943,44 @@ blocks:
 
 
     Write paper.pdf and summary.md into the reports folder.
-- labels: [ai-research, ai-engineering]
-  continues: true
-  text: |2-
-
-
-    Make sure to periodically document results of all experiments with learnings in the reports/experiments folder in .md files. Write experiments.md file that includes all the experiments. For each experiment, create a subfolder with an experiment.md file.
-- labels: [ai-research]
-  continues: true
-  text: ' In experiments.md file, write a summary of all experiments so far, with explanations of all key terms, with a table of existing networks, their architectures, training algorithms, objectives, data, curricula, accuracy, fill, completion, domain, etc., additionally with explanations for a layman.'
-- labels: [ai-research, ai-engineering]
-  continues: true
-  text: ' Document why you chose the hyperparameters. Describe the methodology, model, data, training, eval, etc., and why it was chosen. Check outputs, logs, GitHub history, and coding agent chat history as well if needed.'
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: |2-
 
 
-    Also write a learnings.md file in reports
-- labels: [ai-research, ai-engineering]
-  continues: true
-  text: /experiments
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
-  continues: true
-  text: ' that includes all learnings, '
-- labels: [ai-research, ai-engineering]
-  continues: true
-  text: 'and learnings.md files for each experiment in their subfolders, '
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
-  continues: true
-  text: 'where you explain what you learned from the '
+    Make sure to periodically document results of all experiments with learnings in the reports/experiments folder in .md files. Write experiments.md file that includes all the experiments. For each experiment, create a subfolder with an experiment.md file. In experiments.md file, write a summary of all experiments so far, with explanations of all key terms,
 - labels: [ai-research]
   continues: true
-  text: 'literature review and '
+  text: ' with a table of existing networks, their architectures, training algorithms, objectives, data, curricula, accuracy, fill, completion, domain, etc.,'
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: "SoTA methods review, from errors, mistakes, etc., what you tried and why, what issue you had and why, why something didn't work, how it was fixed, how you found this solution, why you picked this solution over others, what the result was and why, etc.\n\nPeriodically report in chat and in reports/progress.md: What's the status and progress? What is done, what are you doing now, what is the current state of things, what is not done yet, what is planned? How much of the whole plan is done and how much of it is left? How long will it take? How long will you wait now? "
+  text: ' additionally with explanations for a layman.'
 - labels: [ai-research, ai-engineering]
   continues: true
-  text: 'Highlight positive and negative results if there are any. List what experiments are being run and what models were trained before, and now, and what is planned, and how they differ. How much do the runs cost? How much do the runs use GPU (usage and VRAM), CPU, and system RAM? How do the current and planned runs differ from already completed runs? '
+  text: ' Document why you chose the hyperparameters.'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' Describe the methodology'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ', model, data, training, eval, etc.,'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+     and why it was chosen. Check outputs, logs, GitHub history, and coding agent chat history as well if needed.
+
+    Also write a learnings.md file in reports/experiments that includes all learnings, and learnings.md files for each experiment in their subfolders, where you explain what you learned from the literature review and SoTA methods review, from errors, mistakes, etc., what you tried and why, what issue you had and why, why something didn't work, how it was fixed, how you found this solution, why you picked this solution over others, what the result was and why, etc.
+
+    Periodically report in chat and in reports/progress.md: What's the status and progress? What is done, what are you doing now, what is the current state of things, what is not done yet, what is planned? How much of the whole plan is done and how much of it is left? How long will it take? How long will you wait now? Highlight positive and negative results if there are any. List what experiments are being run
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' and what models were trained before, and now,'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' and what is planned, and how they differ. '
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: 'How much do the runs cost? How much do the runs use GPU (usage and VRAM), CPU, and system RAM? How do the current and planned runs differ from already completed runs? '
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: "\n\nWrite as much information from the plan as possible into reports/plan.md and keep updating it. \n\nYou can write other .md files into other subfolders or reports/other subfolder."
