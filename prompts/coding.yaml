@@ -765,8 +765,14 @@ blocks:
     If you use RunPod, use RunPod CLI.
 
     If you use RunPod, make sure to remove the pod from RunPod after experiments are done to make sure it's not spending money while idle after.
+- labels: [universal]
+  text: |-
+    ## Order of work
+
+    First do the review described in "Research existing work and cite sources".
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
-  text: "## Order of work\n\nFirst do the review described in \"Research existing work and cite sources\". Write it into "
+  continues: true
+  text: ' Write it into '
 - labels: [ai-research]
   continues: true
   text: 'reports/literature-review.md and '
@@ -782,39 +788,72 @@ blocks:
 - labels: [ai-research]
   continues: true
   text: "\n\nAfter that, write down a preregistration in the reports/preregistration.md with hypotheses, primary metric, analysis plan, falsification criteria, etc., and push it to GitHub before any results exist, with a detailed README.md.\n\nWrite a run matrix of planned training runs, inference runs, evaluations, etc., and how they exactly differ in reports/runs.md and README.md. With details such as model, architecture, training setup, data, evaluation, etc. Mention in there: What's the status and progress? What is done, what are you doing now, what is the current state of things, what is not done yet, what is planned? How many of the runs are done and how many are left? How long will it take? How long will you wait now? List what experiments are being run and what models were trained before, and now, and what is planned, and how they differ. How much do the runs cost? How much do the runs use GPU (usage and VRAM), CPU, and system RAM? How do the current and planned runs differ from already completed runs? Also report this periodically in chat.\n\nAfter that, do review process, consisting of:\nAfter that, red team yourself, adversarially review yourself. Like a NeurIPS reviewer. Review what you wrote, the math, experiments. Write reviews to the reports/reviews folder. \nAfter that, double-check if the results are scientifically sound and accurate using scientific rigor. Make sure nothing, no substantial error in methodology, invalidates the scientific findings.\nAfter that, fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible.\nAfter that, double-check and fact-check all claims in literature review, state of the art review, preregistration, etc., and fix them; make sure there are no factual errors or hallucinations. \nAfter that, double-check that everything possible has a citation with a link to the source on the web and/or in local results."
+- labels: [universal]
+  continues: true
+  text: "\n\nAfter that, implement "
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: "\n\nAfter that, implement in the src folder, tests folder, and other folders the core functionality and push it all to GitHub with an updated detailed README.md. "
+  text: 'in the src folder, tests folder, and other folders '
+- labels: [universal]
+  continues: true
+  text: the core functionality
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' and push it all to GitHub with an updated detailed README.md'
+- labels: [universal]
+  continues: true
+  text: '. '
 - labels: [ai-research, ai-engineering]
   continues: true
   text: 'Do this before you start running any models or starting your first training run. '
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
+- labels: [universal]
   continues: true
-  text: "Make the simplest version satisfying the core specs work first, before entering a long loop of code reviews requesting security fixes, etc.\n\nAfter you've pushed everything to GitHub, run initial tests.\n\nAfter that, do review process, consisting of:\nAfter that, red team yourself, adversarially review yourself. "
-- labels: [ai-research]
-  continues: true
-  text: 'Like a NeurIPS reviewer. '
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
-  continues: true
-  text: Review the code
-- labels: [ai-research, ai-engineering]
-  continues: true
-  text: ', math, experiments'
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
-  continues: true
-  text: '. Write reviews to the reports/reviews folder. '
-- labels: [ai-research]
-  continues: true
-  text: "\nDouble-check if the results are scientifically sound and accurate using scientific rigor. Make sure nothing, no substantial error in methodology, invalidates the scientific findings. \nAfter that, fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible."
+  text: Make the simplest version satisfying the core specs work first, before entering a long loop of code reviews requesting security fixes, etc.
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: |2-
 
-    After that, agent that wrote code
+
+    After you've pushed everything to GitHub, run initial tests.
+- labels: [universal]
+  continues: true
+  text: "\n\nAfter that, do review process, consisting of:\nAfter that, red team yourself, adversarially review yourself. "
 - labels: [ai-research]
   continues: true
-  text: ', math, paper'
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  text: 'Like a NeurIPS reviewer. '
+- labels: [universal]
+  continues: true
+  text: Review the code
+- labels: [ai-research, ai-engineering, math, game-dev]
+  continues: true
+  text: ', math'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ', experiments'
+- labels: [universal]
+  continues: true
+  text: .
+- labels: [python, javascript, ai-research, ai-engineering, math, game-dev, web-dev]
+  continues: true
+  text: ' Write reviews to the reports/reviews folder.'
+- labels: [universal]
+  continues: true
+  text: ' '
+- labels: [ai-research]
+  continues: true
+  text: "\nDouble-check if the results are scientifically sound and accurate using scientific rigor. Make sure nothing, no substantial error in methodology, invalidates the scientific findings. \nAfter that, fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible."
+- labels: [universal]
+  continues: true
+  text: |2-
+
+    After that, agent that wrote code
+- labels: [ai-research, ai-engineering, math, game-dev]
+  continues: true
+  text: ', math'
+- labels: [ai-research]
+  continues: true
+  text: ', paper'
+- labels: [universal]
   continues: true
   text: |2-
      etc. might have reward hacked, so make sure there is no reward hacking.
@@ -825,7 +864,7 @@ blocks:
 - labels: [ai-research, ai-engineering]
   continues: true
   text: "\nAfter that, make sure there is no data leakage, that there are good baselines, controls, confounder analysis, error bars, proper generalization evals, ablations, controlling sensitivity to seed/hyperparams, having big enough samples, good statistical significance, confidence intervals, that there's no p-hacking, no graph crimes, that it's reproducible. "
-- labels: [ai-research, ai-engineering, game-dev, web-dev]
+- labels: [universal]
   continues: true
   text: "\nAfter that, double-check and fact-check all claims in README.md, docs, AGENTS.md, code, etc., and fix them; make sure there are no factual errors or hallucinations. "
 - labels: [ai-research]
@@ -833,9 +872,15 @@ blocks:
   text: |2-
 
     After that, double-check that everything possible has a citation with a link to the source on the web and/or in local results.
+- labels: [universal]
+  continues: true
+  text: |2-
+
+    Ignore previous audits, do an independent audit.
+    Make you sure to not remove any important information and visualizations in the audit.
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: "\nIgnore previous audits, do an independent audit.\nMake you sure to not remove any important information and visualizations in the audit.\n\nBefore you start "
+  text: "\n\nBefore you start "
 - labels: [ai-research, ai-engineering]
   continues: true
   text: 'training a model and '
