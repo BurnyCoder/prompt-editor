@@ -59,14 +59,15 @@ For example, with "Use uv." labelled Python and AI research:
 
 ## The included prompts
 
-`prompts/coding.yaml` is a Coding prompt with eight variants:
+`prompts/coding.yaml` is a Coding prompt with eleven variants:
 
 - **Languages:** Python, JavaScript
 - **Setups:** AI research, AI engineering, Math, Game dev, Web dev, Basic Python scripting
+- **Coding agents:** Claude Code, Codex, Antigravity
 
-Ticking one setup gives a complete prompt. [Where its text comes from](docs/starter-prompt-sources.md)
+Tick a setup and the coding agent you use to get a complete prompt. [Where its text comes from](docs/starter-prompt-sources.md)
 
-`prompts/claude-md-full.yaml` is the complete `CLAUDE.md` that most of the Coding prompt was made from. It has the same variants and labels as Coding, except JavaScript, which it doesn't mention. The template **Everything** gives the whole file.
+`prompts/claude-md-full.yaml` is the complete `CLAUDE.md` that most of the Coding prompt was made from. It has the same variants and labels as Coding, except JavaScript, which it doesn't mention. It has a template with everything for each coding agent. **Everything for Claude Code** gives the whole file, and the other two do the same for Codex and Antigravity.
 
 In both, much of the text was written for AI research. Where it is useful elsewhere too, the other variants get it without the specialised words. For example, only the AI variants search "Hugging Face, Kaggle" in the review of existing work. AI research always gives the original wording, also when you tick it together with others.
 
