@@ -46,10 +46,13 @@ def create_app(prompts_folder: Path) -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=[HOST, "localhost"])
 
     @app.middleware("http")
-    async def always_check_for_new_files(request: Request, call_next):
-        """Make the browser ask for the newest page after an update, instead of mixing old and new files."""
+    async def add_headers(request: Request, call_next):
         response = await call_next(request)
+        # Ask for the newest page after an update, instead of mixing old and new files.
         response.headers["Cache-Control"] = "no-cache"
+        # Other websites can't show the app in a frame and trick you into clicking its buttons:
+        # https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors
+        response.headers["Content-Security-Policy"] = "frame-ancestors 'none'"
         return response
 
     # Turn storage errors into status codes in one place, so the endpoints below stay one line long:
@@ -63,7 +66,10 @@ def create_app(prompts_folder: Path) -> FastAPI:
 
         def handle(request: Request, error: Exception, status=status, message=message) -> JSONResponse:
             log.warning("%s %s: %s", request.method, request.url.path, message or error)
-            return JSONResponse({"detail": message or str(error)}, status_code=status)
+            content = {"detail": message or str(error)}
+            if isinstance(error, VersionConflict):
+                content["version"] = error.current  # Lets the page replace the file if you choose to.
+            return JSONResponse(content, status_code=status)
 
         app.add_exception_handler(error_type, handle)
 
@@ -107,7 +113,7 @@ def set_up_logging(folder: Path) -> None:
 
 def main() -> None:
     """Read the settings, start the server and open the page."""
-    parser = argparse.ArgumentParser(description="Edit prompts with tickable variants.")
+    parser = argparse.ArgumentParser(prog="prompt-editor", description="Edit prompts with tickable variants.")
     parser.add_argument("--no-browser", action="store_true", help="don't open the page in a browser")
     arguments = parser.parse_args()
 

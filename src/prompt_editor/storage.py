@@ -32,7 +32,11 @@ class InvalidPromptFile(Exception):
 
 
 class VersionConflict(Exception):
-    """The file changed since the page loaded it."""
+    """The file changed since the page loaded it. current is its version now, or None if it is gone."""
+
+    def __init__(self, current: str | None) -> None:
+        super().__init__(current)
+        self.current = current
 
 
 class PromptStore:
@@ -71,12 +75,12 @@ class PromptStore:
         """Return the prompt and the version of its file."""
         content = self._read_bytes(prompt_id)
         try:
-            # safe_load only builds plain data, never Python objects: https://pyyaml.org/wiki/PyYAMLDocumentation
-            return Prompt.model_validate(yaml.safe_load(content)), _version(content)
-        except yaml.YAMLError as error:
-            raise InvalidPromptFile(f"Not valid YAML: {error}") from error
+            return Prompt.model_validate(yaml.load(content, Loader=_StrictLoader)), _version(content)
         except ValidationError as error:
             raise InvalidPromptFile(describe(error)) from error
+        except (yaml.YAMLError, ValueError) as error:
+            # PyYAML raises a plain ValueError for text that looks like a date but isn't one, such as 2024-13-45.
+            raise InvalidPromptFile(f"Not valid YAML: {error}") from error
 
     def write(self, prompt_id: str, prompt: Prompt, expected_version: str | None) -> str:
         """Save the prompt and return the new version. expected_version=None means "create a new file"."""
@@ -85,7 +89,7 @@ class PromptStore:
         with self._lock:
             current = _version(file.read_bytes()) if file.exists() else None
             if current != expected_version:
-                raise VersionConflict(prompt_id)
+                raise VersionConflict(current)
             # Write a full copy first and then swap it in, so a crash can't leave half a file:
             # https://docs.python.org/3/library/os.html#os.replace
             temporary = file.with_suffix(".tmp")
@@ -127,6 +131,23 @@ def describe(error: ValidationError) -> str:
 def _version(content: bytes) -> str:
     """A short fingerprint of the file. Any change to the file changes it."""
     return hashlib.sha256(content).hexdigest()[:16]
+
+
+class _StrictLoader(yaml.SafeLoader):
+    """Reads YAML and reports repeated keys.
+
+    YAML requires the keys of a mapping to be unique (https://yaml.org/spec/1.2.2/#nodes), but PyYAML
+    silently keeps only the last one, and the next save would then delete the text of the others.
+    The safe loader only builds plain data, never Python objects: https://pyyaml.org/wiki/PyYAMLDocumentation
+    """
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict:
+        seen = []  # A list, because a key can itself be a list, which a set can't hold.
+        for key, _ in node.value:
+            if key.value in seen:
+                raise yaml.constructor.ConstructorError(None, None, f"{key.value} appears twice", key.start_mark)
+            seen.append(key.value)
+        return super().construct_mapping(node, deep)
 
 
 class _ReadableDumper(yaml.SafeDumper):

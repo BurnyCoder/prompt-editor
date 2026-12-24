@@ -49,3 +49,13 @@ def test_rejects_misspelled_fields(prompt_data):
     prompt_data["blocks"][0]["label"] = ["python"]
     with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
         Prompt.model_validate(prompt_data)
+
+
+def test_names_are_compared_like_in_the_page(prompt_data):
+    """The page uses toLowerCase. A stricter comparison here would refuse to save what the page allowed."""
+    prompt_data["variants"] = [
+        {"id": "a", "name": "Straße", "group": "G"},
+        {"id": "b", "name": "STRASSE", "group": "G"},
+    ]
+    prompt_data["blocks"] = []
+    assert len(Prompt.model_validate(prompt_data).variants) == 2
