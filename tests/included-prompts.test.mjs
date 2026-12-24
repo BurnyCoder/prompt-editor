@@ -79,7 +79,7 @@ for (const prompt of files.map(fromFile)) {
       const order = output(...ticked).split("## Order of work\n\n")[1]?.split("\n\n## ")[0] ?? "";
       assert.match(order, /^(?:First|When)/, `${ticked}: the first step must not start with "After that"`);
       assert.ok(order.includes("red team yourself, adversarially review yourself."), `${ticked}`);
-      assert.equal(order.includes("Like a NeurIPS reviewer."), ticked.includes("ai-research"), `${ticked}`);
+      assert.equal(order.includes("Like a NeurIPS reviewer."), ticked.some((id) => id.startsWith("ai-")), `${ticked}`);
       // A single-file script shouldn't get a reports folder.
       const onlyScript = ticked.every((id) => id === "python-scripting" || id in agents);
       assert.equal(order.includes("reports/reviews folder"), !onlyScript, `${ticked}`);
@@ -99,8 +99,15 @@ for (const prompt of files.map(fromFile)) {
       ["Double-check if the results are", ids],
       ["Read the important papers in full; don't just read abstracts; feel free to download them.", ids],
       ["architectural, ", ids],
+      ["and other files in the repo and double-check it against the original code", ids],
       // For whole projects.
       ["Do a scientific method loop", [...software, "math"]],
+      ["Use scientific rigor.", [...software, "math"]],
+      ["Have scientific integrity.", [...software, "math"]],
+      ["Optimize for predictive power and explanatory power.", [...software, "math"]],
+      ["Read the code and math in the paper and other files in the repo", ["ai-engineering", "math", "game-dev"]],
+      ["dashboard", software],
+      ["Deploy it to GitHub Pages", ["ai-engineering", "game-dev"]],
       ["Depending on the strength of the evidence, you can adjust the confidence of a claim", [...software, "math"]],
       ["Design discriminating experiments.", software],
       ["Don't cherry-pick.", software],
@@ -138,7 +145,7 @@ for (const prompt of files.map(fromFile)) {
     ];
     for (const id of ["ai-research", "ai-engineering", "game-dev", "web-dev"]) {
       for (const line of lines) assert.ok(section(id).includes(`\n\n${line}`), `${id}: ${line}`);
-      assert.equal(section(id).includes("Like a NeurIPS reviewer. Review the paper, code, math, experiments."), id === "ai-research", id);
+      assert.equal(section(id).includes("Like a NeurIPS reviewer. Review the paper, code, math, experiments."), id.startsWith("ai-"), id);
     }
   });
 
@@ -170,6 +177,31 @@ for (const prompt of files.map(fromFile)) {
       assert.equal(section.includes("sensitivity to the seed."), id !== "web-dev", id);
       // What the experiments use is also in the tables about them.
       assert.match(output(id), /scores for new method\(s\), baseline\(s\), control\(s\) \(random controls, etc\.\), ablation\(s\)\./, id);
+    }
+  });
+
+  test(`${prompt.name}: whole projects plan their experiments, run them in order and write them up`, () => {
+    for (const id of ["ai-research", "ai-engineering", "game-dev", "web-dev"]) {
+      const order = output(id).split("\n\n## Order of work\n")[1]?.split("\n\n## ")[0] ?? "";
+      const ai = id.startsWith("ai-");
+      // The lines in the order in which they must appear.
+      const steps = [
+        "Write it into reports/literature-review.md and reports/state-of-the-art-review.md and reports/standardized-methods-review.md.",
+        "After that, write down a preregistration in the reports/preregistration.md with hypotheses, primary metric, analysis plan, falsification criteria, etc., and push it to GitHub before any results exist",
+        id === "web-dev" ? "Review what you wrote, the experiments." : "Review what you wrote, the math, experiments.",
+        "double-check and fact-check all claims in literature review, state of the art review, preregistration, etc.",
+        "After that, implement",
+        ai ? "First, train or/and run and evaluate the first main method's models." : "First, run and evaluate the first main method.",
+        ai ? "Then train or/and run ablations." : "Then run ablations.",
+        "Make sure to periodically document results of all experiments with learnings in the reports/experiments folder in .md files.",
+        "write a summary of all experiments so far, with explanations of all key terms,",
+        "Also write a learnings.md file in reports/experiments that includes all learnings, and learnings.md files for each experiment in their subfolders,",
+        "Highlight positive and negative results if there are any. List what experiments are being run",
+      ];
+      const places = steps.map((step) => order.indexOf(step));
+      steps.forEach((step, i) => assert.ok(places[i] > (places[i - 1] ?? -1), `${id}: ${step}`));
+      // Rounds of training, and what a run costs, are only for work with models.
+      if (!ai) assert.doesNotMatch(order, /\btrain|Hugging Face|hyperparameter|run matrix|VRAM|each model/, id);
     }
   });
 
