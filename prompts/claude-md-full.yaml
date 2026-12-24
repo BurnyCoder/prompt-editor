@@ -36,13 +36,16 @@ blocks:
   text: 'guides, forums, discussions, libraries, docs, etc., to see what similar or the same things already exist, and build on top of their insights, code, math, results, solutions, empirical data, models, theory, etc. You can get inspired, or use their solution directly. You can directly clone GitHub repos, import libraries, copy code and math, etc. If no one solved the same problem directly, find as close solution/s as possible and reuse the components that can be reused. When thinking about reusing code from a paper or other source, or changing it, if there''s not much reason to change it to make it better, then probably just use the original directly from the source; but if there is a reason why it might perform better after changing it, then maybe change it. Keep in mind you can use '
 - labels: [ai-research, ai-engineering]
   continues: true
-  text: 'data engineering, architectural, optimizer, etc. '
+  text: 'data engineering, '
 - labels: [universal]
   continues: true
-  text: 'methods/insights from similar enough fields in similar enough resources, etc., that might transfer here. '
-- labels: [ai-research, ai-engineering, math]
+  text: 'architectural, '
+- labels: [ai-research, ai-engineering]
   continues: true
-  text: 'Read the important papers in full; don''t just read abstracts; feel free to download them. '
+  text: 'optimizer, '
+- labels: [universal]
+  continues: true
+  text: 'etc. methods/insights from similar enough fields in similar enough resources, etc., that might transfer here. Read the important papers in full; don''t just read abstracts; feel free to download them. '
 - labels: [ai-research]
   continues: true
   text: 'Also check how to do AI research in that subfield and in general. '
@@ -539,24 +542,63 @@ blocks:
   text: |+
     ## Order of work
 
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'When forming a plan, when starting a '
 - labels: [ai-research]
   continues: true
-  text: 'When forming a plan, when starting a research project, or when solving something, or when you''re stuck on something: Search the internet if someone didn''t already solve it and how others deal with it as standardized way as possible and in as state of the art (SoTA) way as possible. '
+  text: 'research '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'project, or when solving something, or when you''re stuck on something: Search the internet if someone didn''t already solve it and how others deal with it as standardized way as possible and in as state of the art (SoTA) way as possible. '
 - labels: [universal]
   continues: true
   text: First, do a state of the art (SoTA) review, standardized methods review, literature review
-- labels: [ai-research]
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: ' of papers, GitHub repos, Hugging Face, Kaggle, guides, forums, discussions, libraries, docs, etc., to see what similar or the same things already exist, and build on top of their insights, code, math, results, solutions, empirical data, models, theory, etc'
+  text: ' of papers, GitHub repos, '
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: 'Hugging Face, Kaggle, '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: guides, forums, discussions, libraries, docs, etc., to see what similar or the same things already exist, and build on top of their insights, code, math, results, solutions, empirical data, models, theory, etc
 - labels: [universal]
   continues: true
   text: '. '
-- labels: [ai-research]
-  continues: true
-  text: 'You can get inspired, or use their solution directly. You can directly clone GitHub repos, import libraries, copy code and math, etc. If no one solved the same problem directly, find as close solution/s as possible and reuse the components that can be reused. When thinking about reusing code from a paper or other source, or changing it, if there''s not much reason to change it to make it better, then probably just use the original directly from the source; but if there is a reason why it might perform better after changing it, then maybe change it. Keep in mind you can use data engineering, architectural, optimizer, etc. methods/insights from similar enough fields in similar enough resources, etc., that might transfer here. Read the important papers in full; don''t just read abstracts; feel free to download them. Also check how to do AI research in that subfield and in general. Make sure to cite them and link to the source. Cite everything. Make sure to double-check that you actually follow the sources to minimize hallucinations. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible. '
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
-  text: 'Write it into '
+  text: 'You can get inspired, or use their solution directly. You can directly clone GitHub repos, import libraries, copy code and math, etc. If no one solved the same problem directly, find as close solution/s as possible and reuse the components that can be reused. When thinking about reusing code from a paper or other source, or changing it, if there''s not much reason to change it to make it better, then probably just use the original directly from the source; but if there is a reason why it might perform better after changing it, then maybe change it. Keep in mind you can use '
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: 'data engineering, '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'architectural, '
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: 'optimizer, '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'etc. methods/insights from similar enough fields in similar enough resources, etc., that might transfer here. Read the important papers in full; don''t just read abstracts; feel free to download them. '
+- labels: [ai-research]
+  continues: true
+  text: 'Also check how to do AI research in that subfield and in general. '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'Make sure to cite them and link to the source. Cite everything. Make sure to double-check that you actually follow the sources to minimize hallucinations. Make sure to respect the definitions, methods, standards, math, code, constraints of the '
+- labels: [ai-research, ai-engineering, math]
+  continues: true
+  text: 'scientific '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the '
+- labels: [ai-research, ai-engineering, math]
+  continues: true
+  text: 'scientific '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'fields used when possible. Write it into '
 - labels: [ai-research]
   continues: true
   text: 'reports/literature-review.md and '
@@ -571,7 +613,59 @@ blocks:
   text: '. '
 - labels: [ai-research]
   continues: true
-  text: "\n\nAfter that, write down a preregistration in the reports/preregistration.md with hypotheses, primary metric, analysis plan, falsification criteria, etc., and push it to GitHub before any results exist, with a detailed README.md. \n\nWrite a run matrix of planned training runs, inference runs, evaluations, etc., and how they exactly differ in reports/runs.md and README.md. With details such as model, architecture, training setup, data, evaluation, etc. Mention in there: What's the status and progress? What is done, what are you doing now, what is the current state of things, what is not done yet, what is planned? How many of the runs are done and how many are left? How long will it take? How long will you wait now? List what experiments are being run and what models were trained before, and now, and what is planned, and how they differ. How much do the runs cost? How much do the runs use GPU (usage and VRAM), CPU, and system RAM? How do the current and planned runs differ from already completed runs? Also report this periodically in chat.\n\nAfter that, do review process, consisting of:\nAfter that, red team yourself, adversarially review yourself. Like a NeurIPS reviewer. Review what you wrote, the math, experiments. Write reviews to the reports/reviews folder. \nAfter that, double-check if the results are scientifically sound and accurate using scientific rigor. Make sure nothing, no substantial error in methodology, invalidates the scientific findings.\nAfter that, fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible.\nAfter that, double-check and fact-check all claims in literature review, state of the art review, preregistration, etc., and fix them; make sure there are no factual errors or hallucinations. \nAfter that, double-check that everything possible has a citation with a link to the source on the web and/or in local results."
+  text: "\n\nAfter that, write down a preregistration in the reports/preregistration.md with hypotheses, primary metric, analysis plan, falsification criteria, etc., and push it to GitHub before any results exist, with a detailed README.md. \n\nWrite a run matrix of planned training runs, inference runs, evaluations, etc., and how they exactly differ in reports/runs.md and README.md. With details such as model, architecture, training setup, data, evaluation, etc. Mention in there: What's the status and progress? What is done, what are you doing now, what is the current state of things, what is not done yet, what is planned? How many of the runs are done and how many are left? How long will it take? How long will you wait now? List what experiments are being run and what models were trained before, and now, and what is planned, and how they differ. How much do the runs cost? How much do the runs use GPU (usage and VRAM), CPU, and system RAM? How do the current and planned runs differ from already completed runs? Also report this periodically in chat."
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2+
+
+- labels: [ai-research]
+  continues: true
+  text: |2-
+
+    After that, do review process, consisting of:
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: |2-
+
+    After that, red team yourself, adversarially review yourself.
+- labels: [ai-research]
+  continues: true
+  text: ' Like a NeurIPS reviewer.'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' Review what you wrote'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ', the math, experiments'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: '. Write reviews to the reports/reviews folder. '
+- labels: [ai-research]
+  continues: true
+  text: |2-
+
+    After that, double-check if the results are scientifically sound and accurate using scientific rigor. Make sure nothing, no substantial error in methodology, invalidates the scientific findings.
+    After that, fact-check that the methods aren't misused and that everything uses definitions, methods, etc. in ways that make sense according to how its used in the scientific fields. Make sure to respect the definitions, methods, standards, math, code, constraints of the scientific field(s). Do not invent new terminology/vocabulary/jargon when not needed, use terminology/vocabulary from the scientific fields used when possible.
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: "\nAfter that, double-check and fact-check all claims in "
+- labels: [ai-research]
+  continues: true
+  text: 'literature review, '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'state of the art review, '
+- labels: [ai-research]
+  continues: true
+  text: 'preregistration, '
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: 'etc., and fix them; make sure there are no factual errors or hallucinations. '
+- labels: [ai-research]
+  continues: true
+  text: |2-
+
+    After that, double-check that everything possible has a citation with a link to the source on the web and/or in local results.
 - labels: [universal]
   continues: true
   text: "\n\nAfter that, implement "
@@ -911,15 +1005,30 @@ blocks:
 - labels: [universal]
   continues: true
   text: "UI\n\nMake sure everything is updated and up to date according to the codebase and what you did. "
-- labels: [ai-research]
-  continues: true
-  text: "\n\nDouble-check and fact-check all claims in README.md, docs, AGENTS.md, results, code, experiment reports, experiment files, paper, Hugging Face card, visuals, UI, etc., and fix them; make sure there are no factual errors or hallucinations. "
 - labels: [ai-research, ai-engineering, game-dev, web-dev]
   continues: true
   text: |2-
 
 
-    Do not duplicate text. Deduplicate.
+    Double-check and fact-check all claims in README.md, docs, AGENTS.md,
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' results,'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: ' code,'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' experiment reports, experiment files,'
+- labels: [ai-research]
+  continues: true
+  text: ' paper,'
+- labels: [ai-research, ai-engineering]
+  continues: true
+  text: ' Hugging Face card,'
+- labels: [ai-research, ai-engineering, game-dev, web-dev]
+  continues: true
+  text: " visuals, UI, etc., and fix them; make sure there are no factual errors or hallucinations. \n\nDo not duplicate text. Deduplicate."
 - labels: [ai-research, ai-engineering]
   continues: true
   text: "\n\nMake sure every number comes from a script that reads results files. No hand-typed numbers, and one command regenerates all tables and figures. "

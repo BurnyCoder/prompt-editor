@@ -97,6 +97,8 @@ for (const prompt of files.map(fromFile)) {
       ["Add useful comments to each file, function, and line of code", ids],
       ["Make sure everything is updated and up to date according to the codebase", ids],
       ["Double-check if the results are", ids],
+      ["Read the important papers in full; don't just read abstracts; feel free to download them.", ids],
+      ["architectural, ", ids],
       // For whole projects.
       ["Do a scientific method loop", [...software, "math"]],
       ["Depending on the strength of the evidence, you can adjust the confidence of a claim", [...software, "math"]],
@@ -140,6 +142,16 @@ for (const prompt of files.map(fromFile)) {
     }
   });
 
+  test(`${prompt.name}: whole projects review what they wrote before they build`, () => {
+    for (const id of ids) {
+      const order = output(id).split("## Order of work")[1].split("\n\n## ")[0];
+      const [plan, build] = [order.indexOf("Review what you wrote"), order.indexOf("After that, implement")];
+      const project = ["ai-research", "ai-engineering", "game-dev", "web-dev"].includes(id);
+      assert.equal(plan !== -1 && plan < build, project, id);
+      assert.equal(/fact-check all claims in (literature review, )?state of the art review/.test(order), project, id);
+    }
+  });
+
   test(`${prompt.name}: each coding agent has its own section at the end, and only its own`, () => {
     const section = (name) => [
       `## ${name}`,
@@ -177,6 +189,16 @@ test("Coding: lines that only make sense with other words have a general version
   assert.deepEqual(having("Handle the loading, empty and error state"), ["javascript", "web-dev"]);
   assert.equal(having("Test edge cases of the code too").length, variants.length);
   assert.equal(having("When you look for the cause of a problem, change one thing at a time.").length, variants.length);
+});
+
+test("CLAUDE.md (full): the order of work repeats the whole review of existing work for every kind of project", () => {
+  const { blocks } = fromFile(files[1]);
+  for (const id of ["ai-research", "ai-engineering", "game-dev", "web-dev"]) {
+    const [first, second, ...more] = compose(blocks, [id]).text.split("\n").filter((line) => line.startsWith("When forming a plan"));
+    assert.equal(more.length, 0, id);
+    assert.ok(second?.startsWith(first.trimEnd()), `${id}: the second copy must say the same as the first`);
+    assert.match(second, /Write it into .*reports\/state-of-the-art-review\.md/, id);
+  }
 });
 
 test("CLAUDE.md (full): each template gives the complete text for one coding agent", () => {
