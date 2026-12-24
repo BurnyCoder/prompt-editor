@@ -42,7 +42,7 @@ Changes are saved as you type.
 - Universal text is always included, so Universal can't be combined with other labels.
 - Text can have several labels. If more than one of them is ticked, the text still appears only once.
 - Labels and variant names can't be duplicated within a prompt.
-- If two blocks have the same text and both are included, the second is left out and marked as a repeat.
+- If two blocks with the same text end up in the same output, the second is left out and marked as a repeat.
 
 For example, with "Use uv." labelled Python and AI research:
 

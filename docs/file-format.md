@@ -52,5 +52,6 @@ The last three entries of the example are one block in the app. That is how a fe
 ## Good to know
 
 - A file that breaks a rule isn't changed. The app shows what is wrong, for example "block 2 has no label". It counts every entry under `blocks`, including those with `continues`.
+- An entry can't have the same key twice, such as two `text` lines. Many YAML readers would silently drop the first one, so the app reports it instead.
 - YAML comments are lost when the app saves the file.
 - Which variants are ticked is stored in your browser, not in the file.
