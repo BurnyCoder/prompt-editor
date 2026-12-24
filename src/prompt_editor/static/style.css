@@ -1,0 +1,128 @@
+/* Layout and colours. Each variant has a hue, set as --hue on its chip and as a background on its text.
+   light-dark() picks a value for the system's theme:
+   https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark */
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#eef1f4, #14181d);
+  --panel: light-dark(#ffffff, #1c2127);
+  --line: light-dark(#cdd5dc, #38414b);
+  --text: light-dark(#1b232b, #e4e9ee);
+  --quiet: light-dark(#5a6772, #9aa7b3);
+  --accent: light-dark(#22577a, #8fc7e8);
+  --on-accent: light-dark(#ffffff, #10202b);
+  --danger: light-dark(#a3262a, #ff9c97);
+  --warning: light-dark(#fff1cf, #40351a);
+  /* Lightness and chroma shared by all label colours. oklch keeps them equally strong in every hue. */
+  --tint: 0.9 0.085;
+  --highlight: 0.93 0.06; /* softer, because it lies behind long stretches of text */
+  --mono: Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --tint: 0.4 0.085; --highlight: 0.35 0.06; }
+}
+
+/* No ligatures: some fonts would show -> as an arrow, but a prompt must look exactly as it is. */
+* { box-sizing: border-box; font-variant-ligatures: none; }
+[v-cloak] { display: none; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-size: 1.05rem; }
+h3 { font-size: 0.95rem; }
+pre { margin: 0; font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+button, input, select { font: inherit; color: inherit; }
+button { padding: 0.2rem 0.65rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.danger { border-color: var(--danger); color: var(--danger); }
+button.add { border-style: dashed; background: none; color: var(--quiet); }
+input:not([type="checkbox"], [type="radio"]), select { padding: 0.25rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+input[type="checkbox"], input[type="radio"] { margin: 0 0.35rem 0 0; accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.note, .status, .empty { color: var(--quiet); font-size: 0.85rem; }
+
+/* Three columns that scroll on their own */
+#app { display: grid; grid-template-columns: 13rem minmax(0, 1fr) minmax(20rem, 28rem); height: 100vh; }
+.prompt-list, aside { background: var(--panel); overflow-y: auto; padding: 1rem; }
+.prompt-list { border-right: 1px solid var(--line); }
+aside { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 1rem; }
+main { overflow-y: auto; padding: 1rem 1.25rem 0; display: flex; flex-direction: column; gap: 0.9rem; }
+
+.prompt-list ul { list-style: none; margin: 0.75rem 0; padding: 0; }
+.prompt-list li button { width: 100%; border-color: transparent; text-align: left; overflow-wrap: anywhere; }
+.prompt-list li button[aria-current="true"] { background: var(--page); font-weight: 600; }
+
+.prompt-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.prompt-header .prompt-name { flex: 1 1 10rem; min-width: 0; font-size: 1.25rem; font-weight: 600; background: none; border-color: transparent; padding-left: 0; }
+.prompt-header .prompt-name:hover { border-color: var(--line); }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: var(--warning); }
+
+/* Variants and labels */
+.variants { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1.5rem; }
+.variants fieldset { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.variants legend { padding: 0 0 0.3rem; color: var(--quiet); font-size: 0.85rem; }
+.chip { display: inline-flex; align-items: center; padding: 0.15rem 0.6rem; border: 1px solid transparent; border-radius: 6px; background: oklch(var(--tint) var(--hue)); font-size: 0.9rem; }
+.chip.universal { background: var(--panel); border-color: var(--line); }
+.chip.off { background: none; border-color: oklch(0.68 0.11 var(--hue)); }
+.chip.off.universal { border-color: var(--line); }
+.chip label { display: inline-flex; align-items: center; cursor: pointer; }
+.chip button { margin: 0 -0.35rem 0 0.3rem; padding: 0 0.3rem; border: 0; background: none; color: var(--quiet); }
+label.chip { cursor: pointer; }
+.filter { font-size: 0.9rem; }
+
+/* Blocks */
+.blocks { display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+.blocks > .add { align-self: flex-start; }
+.block { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.block.active { border-color: var(--accent); }
+.block.excluded { background: none; }
+.block.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.block.drop-after { box-shadow: 0 3px 0 var(--accent); }
+.block-tools { display: flex; justify-content: flex-end; align-items: center; gap: 0.1rem; padding: 0.2rem 0.4rem 0; }
+.block-tools button { padding: 0 0.45rem; border-color: transparent; background: none; color: var(--quiet); }
+.drag-handle { margin-right: auto; padding: 0 0.4rem; color: var(--quiet); cursor: grab; }
+
+/* The see-through text box lies exactly on the coloured text, so both need the same font and spacing. */
+.layers { position: relative; }
+.coloured-text, .layers textarea, .kept-selection { margin: 0; padding: 0.2rem 0.9rem 0.4rem; border: 0; font: 14px/1.6 var(--mono); letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+.coloured-text span { border-radius: 2px; }
+.coloured-text .dimmed { opacity: 0.5; }
+.layers textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; overflow: hidden; background: none; color: transparent; caret-color: var(--text); outline: none; }
+.layers textarea::placeholder { color: var(--quiet); }
+.layers textarea::selection { background: light-dark(rgb(34 87 122 / 0.3), rgb(143 199 232 / 0.35)); color: transparent; }
+.kept-selection { position: absolute; inset: 0; color: transparent; pointer-events: none; }
+.kept-selection mark { background: light-dark(rgb(34 87 122 / 0.3), rgb(143 199 232 / 0.35)); color: transparent; }
+.layers textarea:focus + .kept-selection { visibility: hidden; } /* The browser shows its own selection. */
+
+.block-labels { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; width: 100%; padding: 0.3rem 0.9rem 0.5rem; border: 0; background: none; text-align: left; }
+.block-labels .chip { padding: 0 0.5rem; font-size: 0.8rem; }
+
+.label-bar { position: sticky; bottom: 0; margin: 0 -1.25rem; padding: 0.7rem 1.25rem; background: var(--panel); border-top: 1px solid var(--line); }
+.label-options { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; }
+.label-options form { display: flex; gap: 0.3rem; }
+.label-options form input { width: 9rem; }
+.label-bar .note:empty { display: none; }
+
+/* Output */
+aside > header, .output header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+aside > header h2, .output h3 { margin-right: auto; }
+.output pre { margin-top: 0.5rem; padding: 0.8rem; background: var(--page); border-radius: 8px; }
+
+/* Dialogs */
+dialog { width: min(26rem, 92vw); padding: 1.25rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+dialog form { display: grid; gap: 0.8rem; }
+dialog label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.buttons.end { justify-content: flex-end; }
+.error { color: var(--danger); font-size: 0.9rem; }
+
+/* Narrow windows: one column that scrolls as a whole */
+@media (max-width: 62rem) {
+  #app { display: block; height: auto; }
+  main { overflow: visible; }
+  .prompt-list, aside { border: 0; border-bottom: 1px solid var(--line); }
+  .label-bar { z-index: 1; }
+}

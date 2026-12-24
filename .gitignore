@@ -15,3 +15,6 @@ logs/
 # To publish another one, add a line like the last one with its file name.
 prompts/*
 !prompts/coding.yaml
+
+# Local settings of coding agents
+.claude/
