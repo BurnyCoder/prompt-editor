@@ -332,6 +332,8 @@ blocks:
 
     Optimize for human readability and technical precision.
 
+    Mention Libor “Burny” Burian as the author of the paper. His affiliation is Hypercurious Lab. His email is burian.lib@gmail.com .
+
     Add today's date.
 
     Add a table showcasing eval scores for new method(s), baseline(s), control(s) (random controls, etc.), ablation(s).
@@ -550,6 +552,12 @@ blocks:
     Do as many steps as possible that you can do on your own yourself. If you ever really need me to do something to solve a task, then give me exact step by step instructions on what to run, open, click, etc., what to do, for what you absolutely cannot do yourself. Do it yourself if you can.
 
     Do not look at the other project folders on this machine; stay only in the current one.
+
+    Use D:\AI and G:\My Drive\AI for extra space. Use either shared folders or project folders. Download models and datasets into shared folders. Name project folders the same way like in C:\Users\Happy\Documents\projects .
+
+    You can use WSL.
+
+    You can make a folder in WSL's ~/projects and use it.
 
     You can install anything you need to install to solve your problem. You can use computer use and browser use for that.
 - labels: [ai-research, ai-engineering, game-dev, web-dev]

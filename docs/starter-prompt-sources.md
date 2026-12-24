@@ -1,6 +1,6 @@
 # Where the starter prompt's text comes from
 
-Most of `prompts/coding.yaml` comes from the author's own instructions for coding agents, in their original wording. The full original is in `prompts/claude-md-full.yaml`. Personal details and settings of one computer are left out. One paragraph that repeated an earlier section now refers to it instead.
+Most of `prompts/coding.yaml` comes from the author's own instructions for coding agents, in their original wording. The full original is in `prompts/claude-md-full.yaml`. One paragraph that repeated an earlier section now refers to it instead.
 
 These sections are new. Facts were checked against the linked pages in December 2026. Everything without a link is general advice.
 
