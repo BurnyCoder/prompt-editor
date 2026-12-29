@@ -12,6 +12,10 @@ It runs on your own computer. Each prompt is a readable text file in a folder yo
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which also installs Python if it's missing.
 
+**On Windows**, double-click `Start Prompt Editor.cmd` in the project folder. Keep the command window open while you use the editor.
+
+You can also clone and start the app from a terminal on any platform.
+
 ```
 git clone https://github.com/BurnyCoder/prompt-editor
 cd prompt-editor
